@@ -1,0 +1,3578 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuestionBook — Paper & Ink Practice Studio</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+  <style>
+    /* ==========================================================================
+       WARM PAPER & INK THEME
+       ========================================================================== */
+    :root {
+      --bg-canvas: #f3f0ea;
+      --bg-surface: #ffffff;
+      --bg-surface-subtle: #eae5dc;
+      --bg-ink: #111110;
+      --bg-ink-hover: #292826;
+
+      --text-primary: #1c1b19;
+      --text-secondary: #5e5a54;
+      --text-muted: #8c877e;
+      --text-on-ink: #f3f0ea;
+      --text-on-ink-muted: #a8a39b;
+
+      --border-subtle: #ded9cf;
+      --border-strong: #c5bfb3;
+      --accent: #1c1b19;
+
+      --status-ok-bg: #e6efe8;
+      --status-ok-border: #8db398;
+      --status-ok-text: #1e4d2b;
+      --status-bad-bg: #f6e7e5;
+      --status-bad-border: #cfa09a;
+      --status-bad-text: #6e2620;
+      --status-warn-bg: #f5efe0;
+      --status-warn-border: #cbb481;
+      --status-warn-text: #634912;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Newsreader", "Georgia", "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --text-xs: 0.75rem;
+      --text-sm: 0.875rem;
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.35rem);
+      --text-xl: clamp(1.35rem, 1.2rem + 0.75vw, 1.75rem);
+      --text-2xl: clamp(1.75rem, 1.5rem + 1.2vw, 2.35rem);
+
+      --leading-tight: 1.25;
+      --leading-normal: 1.5;
+      --leading-reading: 1.68;
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.5rem;
+      --space-6: 2rem;
+      --space-8: 3rem;
+
+      --container-reading: 65ch;
+      --container-app: 1120px;
+      --gutter: clamp(1.15rem, 4vw, 2.5rem);
+
+      --radius-sm: 0.5rem;
+      --radius-md: 0.875rem;
+      --radius-lg: 1.25rem;
+      --radius-pill: 9999px;
+
+      --shadow-float: 0 10px 30px -8px rgba(17, 17, 16, 0.22),
+                      0 2px 8px -2px rgba(17, 17, 16, 0.1);
+      --shadow-card: 0 1px 3px rgba(17, 17, 16, 0.05),
+                     0 1px 2px rgba(17, 17, 16, 0.03);
+      --shadow-modal: 0 24px 60px -12px rgba(17, 17, 16, 0.28),
+                      0 6px 20px -4px rgba(17, 17, 16, 0.12);
+
+      --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-fast: 160ms var(--ease-snappy);
+      --z-sticky: 20;
+      --z-dock: 40;
+      --z-modal: 60;
+      --z-toast: 80;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #141413;
+      --bg-surface: #1e1d1b;
+      --bg-surface-subtle: #282623;
+      --bg-ink: #f3f0ea;
+      --bg-ink-hover: #e2ddd3;
+
+      --text-primary: #eae6de;
+      --text-secondary: #a8a298;
+      --text-muted: #706b63;
+      --text-on-ink: #141413;
+      --text-on-ink-muted: #6e6961;
+
+      --border-subtle: #2c2a26;
+      --border-strong: #403d37;
+      --accent: #f3f0ea;
+
+      --status-ok-bg: #1c2b20;
+      --status-ok-border: #3a6144;
+      --status-ok-text: #a9d6b4;
+      --status-bad-bg: #2e1d1b;
+      --status-bad-border: #6e3d38;
+      --status-bad-text: #e8aba4;
+      --status-warn-bg: #2c2618;
+      --status-warn-border: #6b582e;
+      --status-warn-text: #e8d29c;
+    }
+
+    @keyframes piQuestionEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes piFadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes piModalPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes piBackdropFade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes piToastSlide {
+      from { opacity: 0; transform: translate(-50%, -12px) scale(0.96); }
+      to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    @keyframes piOptionSelect {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(0.985); }
+      100% { transform: scale(1); }
+    }
+
+    .anim-enter { animation: piQuestionEnter 220ms var(--ease-spring) both; }
+    .anim-fade-up { animation: piFadeUp 200ms var(--ease-spring) both; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: var(--leading-normal);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+
+    .katex { font-size: 1.04em; }
+
+    /* Containers */
+    .pi-container-reading {
+      width: 100%;
+      max-width: calc(var(--container-reading) + (var(--gutter) * 2));
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+      padding-top: var(--space-5);
+      padding-bottom: 8.5rem;
+    }
+
+    .pi-container-app {
+      width: 100%;
+      max-width: var(--container-app);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+      padding-block: var(--space-5);
+      padding-bottom: 4.5rem;
+    }
+
+    .pi-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+    @media (min-width: 768px) {
+      .pi-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pi-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pi-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .pi-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pi-container-reading { padding-top: var(--space-6); }
+    }
+
+    /* Typography */
+    .pi-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+    .pi-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: var(--text-xl);
+      font-weight: 600;
+      line-height: var(--leading-tight);
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .pi-question-stem {
+      font-family: var(--font-serif);
+      font-size: clamp(1.3rem, 1.12rem + 0.75vw, 1.72rem);
+      font-weight: 500;
+      line-height: 1.55;
+      color: var(--text-primary);
+      margin: 0;
+      white-space: pre-wrap;
+    }
+    .pi-prose {
+      font-size: var(--text-base);
+      line-height: var(--leading-reading);
+      color: var(--text-primary);
+    }
+    .pi-prose--serif { font-family: var(--font-serif); }
+
+    .pi-notebook-center {
+      min-height: calc(100vh - 15.5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .pi-notebook-center .pi-question-stem {
+      max-width: 56ch;
+    }
+
+    /* Topbar */
+    .pi-topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-sticky);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--gutter);
+      background-color: color-mix(in srgb, var(--bg-canvas) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .pi-brand-logo {
+      display: block;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.55rem;
+      flex-shrink: 0;
+    }
+    .pi-settings-banner {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+    .pi-settings-credit {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: var(--text-sm);
+    }
+    .pi-settings-credit a {
+      color: var(--text-primary);
+      text-underline-offset: 0.15em;
+    }
+
+    .pi-welcome {
+      position: fixed;
+      inset: 0;
+      z-index: calc(var(--z-modal) + 1);
+      display: grid;
+      place-items: center;
+      background: var(--bg-canvas);
+      animation: piWelcomeScreen 1800ms ease both;
+    }
+    .pi-welcome__logo {
+      width: clamp(8rem, 34vw, 11rem);
+      height: auto;
+      border-radius: 1.6rem;
+      box-shadow: var(--shadow-float);
+      animation: piWelcomeLogo 1800ms ease both;
+    }
+    .pi-home-arrive {
+      animation: piHomeArrive 1800ms ease both;
+    }
+    @keyframes piWelcomeScreen {
+      0%, 64% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes piWelcomeLogo {
+      0%, 20% { opacity: 0; transform: scale(0.92); }
+      42%, 62% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.03); }
+    }
+    @keyframes piHomeArrive {
+      0%, 58% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    /* Floating Bottom Dock */
+    .pi-dock-backdrop {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: var(--z-dock);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 3.5rem;
+      padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        color-mix(in srgb, var(--bg-canvas) 84%, transparent) 45%,
+        var(--bg-canvas) 86%
+      );
+    }
+    .pi-dock {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2);
+      max-width: calc(100vw - 1.5rem);
+      animation: piFadeUp 240ms var(--ease-spring) both;
+    }
+
+    /* Segmented Pill */
+    .pi-segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem;
+      background-color: var(--bg-ink);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-float);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .pi-segmented--subtle {
+      background-color: var(--bg-surface-subtle);
+      box-shadow: none;
+      border: 1px solid var(--border-subtle);
+    }
+    .pi-segmented__item {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-on-ink-muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), color var(--transition-fast), transform 120ms var(--ease-snappy);
+    }
+    .pi-segmented__item:active { transform: scale(0.96); }
+    .pi-segmented--subtle .pi-segmented__item { color: var(--text-secondary); }
+    .pi-segmented__item:hover:not(.is-active) { color: var(--text-on-ink); }
+    .pi-segmented--subtle .pi-segmented__item:hover:not(.is-active) { color: var(--text-primary); }
+    .pi-segmented__item.is-active {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .pi-segmented--subtle .pi-segmented__item.is-active {
+      background-color: var(--bg-surface);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Circular Icon Buttons */
+    .pi-icon-btn {
+      appearance: none;
+      border: none;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-ink);
+      color: var(--text-on-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-float);
+      transition: transform var(--transition-fast), background-color var(--transition-fast);
+      flex-shrink: 0;
+    }
+    .pi-icon-btn:hover { background-color: var(--bg-ink-hover); transform: translateY(-1.5px); }
+    .pi-icon-btn:active { transform: scale(0.93); }
+    .pi-icon-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+    .pi-icon-btn--soft {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      width: 2.35rem;
+      height: 2.35rem;
+    }
+    .pi-icon-btn--soft:hover { background-color: var(--bg-surface-subtle); }
+    .pi-icon-btn--flagged {
+      background-color: var(--status-warn-bg);
+      color: var(--status-warn-text);
+      border: 1.5px solid var(--status-warn-border);
+    }
+
+    /* Cards, Buttons, Inputs */
+    .pi-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .pi-card--interactive:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-float);
+    }
+
+    .pi-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 0.62rem 1.2rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 130ms var(--ease-snappy), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+      white-space: nowrap;
+    }
+    .pi-btn:active:not(:disabled) { transform: scale(0.96); }
+    .pi-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .pi-btn--primary { background-color: var(--bg-ink); color: var(--text-on-ink); }
+    .pi-btn--primary:hover:not(:disabled) { background-color: var(--bg-ink-hover); transform: translateY(-1px); }
+    .pi-btn--secondary {
+      background-color: var(--bg-surface-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+    .pi-btn--secondary:hover:not(:disabled) { border-color: var(--border-strong); }
+    .pi-btn--ghost { background: transparent; color: var(--text-secondary); padding-inline: 0.75rem; }
+    .pi-btn--ghost:hover:not(:disabled) { color: var(--text-primary); background: var(--bg-surface-subtle); }
+    .pi-btn--dock {
+      background-color: var(--bg-ink);
+      color: var(--text-on-ink);
+      box-shadow: var(--shadow-float);
+      padding: 0.7rem 1.35rem;
+    }
+    .pi-btn--dock:hover:not(:disabled) { background-color: var(--bg-ink-hover); transform: translateY(-1.5px); }
+    .pi-btn--dock-light {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-float);
+      padding: 0.7rem 1.15rem;
+    }
+    .pi-btn--dock-light:hover:not(:disabled) { transform: translateY(-1.5px); background-color: var(--bg-surface-subtle); }
+
+    .pi-input, .pi-select, .pi-textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.9rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .pi-textarea { resize: vertical; line-height: 1.5; }
+    .pi-input::placeholder, .pi-textarea::placeholder { color: var(--text-muted); }
+    .pi-input:focus, .pi-select:focus, .pi-textarea:focus {
+      outline: none;
+      border-color: var(--text-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-primary) 10%, transparent);
+    }
+
+    .pi-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      background-color: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all var(--transition-fast);
+    }
+    .pi-chip--clickable { cursor: pointer; }
+    .pi-chip--clickable:hover { border-color: var(--border-strong); color: var(--text-primary); transform: translateY(-1px); }
+    .pi-chip--clickable:active { transform: scale(0.95); }
+    .pi-chip--active {
+      background-color: var(--bg-ink);
+      color: var(--text-on-ink);
+      border-color: var(--bg-ink);
+    }
+
+    /* Practice Options */
+    .pi-option {
+      width: 100%;
+      text-align: left;
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: var(--text-base);
+      transition: border-color var(--transition-fast), background-color var(--transition-fast), transform 140ms var(--ease-snappy), box-shadow var(--transition-fast);
+    }
+    .pi-option:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background-color: var(--bg-surface-subtle);
+      transform: translateX(2px);
+    }
+    .pi-option:active:not(:disabled) { transform: scale(0.985); }
+    .pi-option.is-selected {
+      border-color: var(--text-primary);
+      background-color: var(--bg-surface-subtle);
+      box-shadow: inset 0 0 0 1px var(--text-primary), var(--shadow-card);
+      animation: piOptionSelect 200ms var(--ease-spring);
+    }
+    .pi-option.is-correct {
+      background-color: var(--status-ok-bg);
+      border-color: var(--status-ok-border);
+      color: var(--status-ok-text);
+      animation: piOptionSelect 220ms var(--ease-spring);
+    }
+    .pi-option.is-wrong {
+      background-color: var(--status-bad-bg);
+      border-color: var(--status-bad-border);
+      color: var(--status-bad-text);
+      animation: piOptionSelect 220ms var(--ease-spring);
+    }
+    .pi-option__letter {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: all var(--transition-fast);
+    }
+    .pi-option.is-selected .pi-option__letter {
+      background-color: var(--bg-ink);
+      color: var(--text-on-ink);
+      border-color: var(--bg-ink);
+    }
+
+    .pi-progress-track {
+      width: 100%;
+      height: 4px;
+      background-color: var(--border-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+    .pi-progress-fill {
+      height: 100%;
+      background-color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      transition: width 280ms var(--ease-spring);
+    }
+
+    .pi-notebook-prompt {
+      border: 1px dashed var(--border-strong);
+      background-color: color-mix(in srgb, var(--bg-surface-subtle) 55%, var(--bg-surface));
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+    }
+    .pi-solution-reveal {
+      border-left: 3px solid var(--text-primary);
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: var(--space-4) var(--space-5);
+      text-align: left;
+      width: 100%;
+      animation: piFadeUp 220ms var(--ease-spring) both;
+    }
+
+    .pi-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-modal);
+      background-color: color-mix(in srgb, var(--bg-ink) 38%, transparent);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      animation: piBackdropFade 160ms ease-out both;
+    }
+    .pi-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-modal);
+      animation: piModalPop 220ms var(--ease-spring) both;
+    }
+    .pi-toast {
+      position: fixed;
+      top: 1.25rem;
+      left: 50%;
+      z-index: var(--z-toast);
+      background-color: var(--bg-ink);
+      color: var(--text-on-ink);
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-pill);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      box-shadow: var(--shadow-float);
+      animation: piToastSlide 220ms var(--ease-spring) both;
+      pointer-events: none;
+    }
+
+    .row { display: flex; align-items: center; gap: var(--space-3); }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+    .stack-1 { display: flex; flex-direction: column; gap: var(--space-1); }
+    .stack-2 { display: flex; flex-direction: column; gap: var(--space-2); }
+    .stack-3 { display: flex; flex-direction: column; gap: var(--space-3); }
+    .stack-4 { display: flex; flex-direction: column; gap: var(--space-4); }
+    .stack-5 { display: flex; flex-direction: column; gap: var(--space-5); }
+    .muted { color: var(--text-secondary); }
+    .small { font-size: var(--text-sm); }
+    .xs { font-size: var(--text-xs); }
+    .mono { font-family: var(--font-mono); }
+
+    table.pi-table { width: 100%; border-collapse: collapse; font-size: var(--text-xs); text-align: left; }
+    table.pi-table th { color: var(--text-secondary); font-weight: 600; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border-strong); }
+    table.pi-table td { padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .pi-welcome { display: none; }
+      .pi-home-arrive { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    // ==================== ICONS ====================
+    const Icon = ({ name, size = 16 }) => {
+      const s = { width: size, height: size, flexShrink: 0 };
+      const paths = {
+        book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></>,
+        play: <polygon points="6 3 20 12 6 21 6 3"/>,
+        flag: <><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></>,
+        repeat: <><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></>,
+        sparkles: <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9z"/>,
+        upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></>,
+        settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></>,
+        trash: <><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></>,
+        plus: <><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+        check: <polyline points="20 6 9 17 4 12"/>,
+        x: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+        sun: <><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></>,
+        moon: <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>,
+        pen: <><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></>,
+        download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></>,
+        pause: <><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></>,
+        arrowLeft: <><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></>,
+        arrowRight: <><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>,
+        tag: <><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></>,
+        eyeOff: <><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></>,
+        eye: <><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></>,
+      };
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={s}>
+          {paths[name] || null}
+        </svg>
+      );
+    };
+
+    // ==================== KATEX MATH RENDERER ====================
+    function renderKatexHTML(expr, displayMode = false) {
+      if (!window.katex) return null;
+      try {
+        const cleaned = expr
+          .replace(/\\int\*/g, '\\int')
+          .replace(/\]\*/g, ']');
+        return window.katex.renderToString(cleaned, { displayMode, throwOnError: false, strict: false });
+      } catch {
+        return null;
+      }
+    }
+
+    function MathText({ text }) {
+      if (!text) return null;
+      const str = String(text);
+
+      if (!window.katex) return <span>{str}</span>;
+
+      // 1. Explicit $...$ or $$...$$ or \(...\) or \[...\]
+      if (/(\$\$[\s\S]+?\$\$|\$[^$]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/.test(str)) {
+        const parts = str.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/g);
+        return (
+          <span>
+            {parts.map((part, i) => {
+              if (!part) return null;
+              if ((part.startsWith('$$') && part.endsWith('$$')) || (part.startsWith('\\[') && part.endsWith('\\]'))) {
+                const html = renderKatexHTML(part.slice(2, -2), true);
+                return html ? <span key={i} dangerouslySetInnerHTML={{ __html: html }} /> : <span key={i}>{part}</span>;
+              }
+              if ((part.startsWith('$') && part.endsWith('$')) || (part.startsWith('\\(') && part.endsWith('\\)'))) {
+                const inner = part.startsWith('$') ? part.slice(1, -1) : part.slice(2, -2);
+                const html = renderKatexHTML(inner, false);
+                return html ? <span key={i} dangerouslySetInnerHTML={{ __html: html }} /> : <span key={i}>{part}</span>;
+              }
+              return <span key={i}>{part}</span>;
+            })}
+          </span>
+        );
+      }
+
+      // 2. Bare LaTeX detection (e.g. \frac{...}{...}, \int_{0}^{1}, \sin x, \log|...|)
+      const hasLatex = /\\[a-zA-Z]+/.test(str) || /[a-zA-Z0-9)\]]\^\{?[-a-zA-Z0-9/]+\}?/.test(str);
+      if (!hasLatex) return <span>{str}</span>;
+
+      // Check if string has natural English prose words
+      const prosePattern = /\b(Exercise|Integrate|Evaluate|with|respect|to|equals|equal|using|substitution|Factor|out|Let|Rewrite|Apply|Split|Complete|the|square|denominator|numerator|derivative|divided|by|from|and|where|for|Put|Pair|Add|subtract|Expand|Express|Perform|Divide|Multiply|Take|Use|Write|Then|If|then|is|are|in|on|of|into|both|sides|first|twice|formula|identities|identity|theorem|rule|order|power|standard|given|Find|Show|Prove|Sketch|State|between)\b/i;
+
+      if (!prosePattern.test(str)) {
+        const html = renderKatexHTML(str, false);
+        if (html) return <span dangerouslySetInnerHTML={{ __html: html }} />;
+      }
+
+      // Mixed prose + bare LaTeX: tokenize cleanly while respecting balanced braces
+      const tokens = [];
+      let i = 0;
+      const stopWords = /^(with|respect|to|equals|is|equal|using|substitution|and|where|from|for|then|if|on|of|by|in|into|first|twice|to|the|Put|Let|Use|Factor|Rewrite|Apply|Split|Complete|Express|Perform|Divide|Multiply|Take|Write|Integrate|Evaluate|Exercise)\b/i;
+
+      while (i < str.length) {
+        // Check if current position starts a math segment: backslash cmd or math expression near ^ / _ / =
+        const rest = str.slice(i);
+        const startsWithCmd = /^\\[a-zA-Z]+/.test(rest);
+        const startsWithMathToken = /^([(\[]?\\?[a-zA-Z0-9]+[\^_]|(\d+|[a-zA-Z])\s*=\s*)/.test(rest);
+
+        if (startsWithCmd || startsWithMathToken) {
+          let start = i;
+          let depth = 0;
+          while (i < str.length) {
+            const ch = str[i];
+            if (ch === '{' || ch === '(' || ch === '[') depth++;
+            else if (ch === '}' || ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+
+            if (depth === 0) {
+              // Stop before sentence punctuation followed by space/end
+              if ((ch === '.' || ch === ',' || ch === ';') && (i + 1 === str.length || str[i + 1] === ' ')) {
+                break;
+              }
+              // Stop before English prose word
+              if (ch === ' ') {
+                const afterSpace = str.slice(i + 1);
+                if (stopWords.test(afterSpace)) break;
+                // Stop if next token is an ordinary >=3 letter non-math English word
+                const wordMatch = afterSpace.match(/^([A-Za-z]{3,})\b/);
+                if (wordMatch && !/^(sin|cos|tan|sec|csc|cot|log|lim|max|min|mod|exp|dx|dt|dy|du)$/.test(wordMatch[1])) {
+                  break;
+                }
+              }
+            }
+            i++;
+          }
+          const mathSlice = str.slice(start, i).trim();
+          tokens.push({ type: 'math', val: mathSlice });
+        } else {
+          let start = i;
+          while (i < str.length) {
+            const r = str.slice(i);
+            if (/^\\[a-zA-Z]+/.test(r) || /^([(\[]?\\?[a-zA-Z0-9]+[\^_]|(\b[a-zA-Z])\s*=\s*)/.test(r)) break;
+            i++;
+          }
+          tokens.push({ type: 'text', val: str.slice(start, i) });
+        }
+      }
+
+      return (
+        <span>
+          {tokens.map((tok, idx) => {
+            if (tok.type === 'text') return <span key={idx}>{tok.val}</span>;
+            const html = renderKatexHTML(tok.val, false);
+            return html
+              ? <span key={idx} dangerouslySetInnerHTML={{ __html: html }} />
+              : <span key={idx}>{tok.val}</span>;
+          })}
+        </span>
+      );
+    }
+
+    // ==================== UTILITIES & LATEX-SAFE JSON REPAIR ====================
+    const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+    const formatDuration = (ms) => {
+      if (!ms || ms < 0) return '0.0s';
+      const totalSec = ms / 1000;
+      if (totalSec < 60) return `${totalSec.toFixed(1)}s`;
+      const mins = Math.floor(totalSec / 60);
+      const secs = Math.floor(totalSec % 60);
+      if (mins < 60) return `${mins}m ${secs.toString().padStart(2, '0')}s`;
+      const hrs = Math.floor(mins / 60);
+      return `${hrs}h ${mins % 60}m`;
+    };
+
+    const formatClock = (sec) => {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m.toString().padStart(2, '0')}:${r.toString().padStart(2, '0')}`;
+    };
+
+    const shuffleArray = (arr) => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    function repairLatexJSON(rawInput) {
+      let str = rawInput.trim();
+      // Strip markdown code fences or --- START OF FILE ... --- wrappers
+      const fenceMatch = str.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fenceMatch) str = fenceMatch[1].trim();
+      const firstBrace = str.search(/[\{\[]/);
+      const lastBrace = Math.max(str.lastIndexOf('}'), str.lastIndexOf(']'));
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        str = str.slice(firstBrace, lastBrace + 1);
+      }
+
+      let out = '';
+      let inString = false;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (!inString) {
+          out += ch;
+          if (ch === '"') inString = true;
+          continue;
+        }
+
+        // Inside JSON string literal
+        if (ch === '"') {
+          out += ch;
+          inString = false;
+          continue;
+        }
+
+        if (ch === '\n') { out += '\\n'; continue; }
+        if (ch === '\r') { continue; }
+        if (ch === '\t') { out += '\\t'; continue; }
+
+        if (ch === '\\') {
+          const next = str[i + 1];
+          if (next === undefined) { out += '\\\\'; continue; }
+
+          // Already escaped backslash, quote, or slash
+          if (next === '\\' || next === '"' || next === '/') {
+            out += '\\' + next;
+            i++;
+            continue;
+          }
+          // Valid unicode escape \uXXXX
+          if (next === 'u' && /^[0-9a-fA-F]{4}/.test(str.slice(i + 2, i + 6))) {
+            out += str.slice(i, i + 6);
+            i += 5;
+            continue;
+          }
+
+          // Detect LaTeX commands starting with b, f, n, r, t (e.g. \frac, \tan, \theta, \right, \beta, \neq)
+          const ahead = str.slice(i + 1);
+          const isLatexEscape =
+            /^f(rac|orall|lat)/.test(ahead) ||
+            /^t(an|heta|imes|au|o\b|ext|riangle|ilde)/.test(ahead) ||
+            /^r(ight|ho|angle|ceil|floor)/.test(ahead) ||
+            /^b(eta|inom|ar|ig|mod|ot|oxed)/.test(ahead) ||
+            /^n(eq|abla|ot\b|u\b|i\b|warrow)/.test(ahead);
+
+          if (isLatexEscape || !['b', 'f', 'n', 'r', 't'].includes(next)) {
+            out += '\\\\' + next;
+            i++;
+            continue;
+          }
+
+          out += '\\' + next;
+          i++;
+          continue;
+        }
+
+        out += ch;
+      }
+
+      // Remove trailing commas before } or ]
+      out = out.replace(/,\s*([\}\]])/g, '$1');
+      return out;
+    }
+
+    function safeJSONParse(rawText) {
+      try {
+        return JSON.parse(rawText);
+      } catch {
+        const repaired = repairLatexJSON(rawText);
+        return JSON.parse(repaired);
+      }
+    }
+
+    // ==================== SAMPLE BOOKS ====================
+    const SAMPLE_BOOKS = [
+      {
+        id: 'book-calculus-algorithms',
+        title: 'Algorithms & Notebook Drills',
+        description: 'Combines quick MCQs, notebook prompts with solutions, and pure self-solved notebook questions.',
+        tags: ['Algorithms', 'Math', 'Notebook'],
+        createdAt: Date.now() - 86400000 * 2,
+        questions: [
+          {
+            id: 'q-alg-nb-pure',
+            type: 'notebook',
+            question: 'Write out the Merge Sort algorithm from scratch in your notebook and trace it on [8, 3, 5, 2, 9, 1].',
+            options: [],
+            correctIndex: null,
+            correctAnswer: '',
+            explanation: '',
+            tags: ['Algorithms', 'Sorting'],
+            difficulty: 'medium'
+          },
+          {
+            id: 'q-alg-1',
+            type: 'mcq',
+            question: 'What is the worst-case time complexity of Binary Search on a sorted array of n elements?',
+            options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
+            correctIndex: 1,
+            correctAnswer: 'O(log n)',
+            explanation: 'Binary search halves the remaining search interval on every comparison, yielding O(log n).',
+            tags: ['Algorithms', 'Complexity'],
+            difficulty: 'easy'
+          },
+          {
+            id: 'q-alg-nb-1',
+            type: 'notebook',
+            question: 'Solve the recurrence relation $T(n) = 2T(n/2) + \\Theta(n)$ in your notebook using the Master Theorem.',
+            options: [],
+            correctIndex: null,
+            correctAnswer: '$T(n) = \\Theta(n \\log n)$ via Case 2 of the Master Theorem.',
+            explanation: 'Each recursion level performs $cn$ work across $\\log_2(n)$ levels.',
+            tags: ['Algorithms', 'Recurrence'],
+            difficulty: 'medium'
+          },
+          {
+            id: 'q-alg-2',
+            type: 'mcq',
+            question: 'Which HTTP status code indicates the request requires valid user authentication?',
+            options: ['400 Bad Request', '401 Unauthorized', '403 Forbidden', '404 Not Found'],
+            correctIndex: 1,
+            correctAnswer: '401 Unauthorized',
+            explanation: '401 means authentication is missing or invalid; 403 means authenticated without permission.',
+            tags: ['Web', 'HTTP'],
+            difficulty: 'easy'
+          }
+        ]
+      },
+      {
+        id: 'book-physics-notebook',
+        title: 'Physics Notebook Practice',
+        description: 'Pure paper derivations and conceptual checks.',
+        tags: ['Physics', 'Mechanics'],
+        createdAt: Date.now() - 86400000,
+        questions: [
+          {
+            id: 'q-phy-1',
+            type: 'notebook',
+            question: 'Derive $v^2 = v_0^2 + 2a\\Delta x$ in your notebook starting from $a = dv/dt$ and $v = dx/dt$.',
+            options: [],
+            correctIndex: null,
+            correctAnswer: '$a = v \\frac{dv}{dx} \\implies \\int a\\,dx = \\int v\\,dv \\implies v^2 = v_0^2 + 2a\\Delta x$',
+            explanation: '',
+            tags: ['Kinematics'],
+            difficulty: 'medium'
+          },
+          {
+            id: 'q-phy-2',
+            type: 'notebook',
+            question: 'Sketch a free-body diagram of a block sliding down an inclined plane at angle $\\theta$ with kinetic friction $\\mu_k$, and write the net acceleration equation.',
+            options: [],
+            correctIndex: null,
+            correctAnswer: '',
+            explanation: '',
+            tags: ['Mechanics', 'Forces'],
+            difficulty: 'medium'
+          }
+        ]
+      }
+    ];
+
+    // ==================== AI PROVIDERS ====================
+    const AI_PROVIDERS = {
+      gemini: {
+        id: 'gemini',
+        name: 'Google Gemini',
+        defaultModel: 'gemini-2.0-flash',
+        models: ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash'],
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+        supportsAudioVideo: true,
+        notes: 'Free key via Google AI Studio. Supports PDF, images, audio, video, and text natively.'
+      },
+      openrouter: {
+        id: 'openrouter',
+        name: 'OpenRouter',
+        defaultModel: 'google/gemini-2.0-flash-exp:free',
+        models: [
+          'google/gemini-2.0-flash-exp:free',
+          'meta-llama/llama-3.3-70b-instruct:free',
+          'qwen/qwen-2.5-72b-instruct:free',
+          'deepseek/deepseek-chat-v3-0324:free',
+          'mistralai/mistral-small-3.1-24b-instruct:free'
+        ],
+        baseUrl: 'https://openrouter.ai/api/v1',
+        supportsAudioVideo: false,
+        notes: 'Paste any OpenRouter model ID (:free models supported). Supports vision for images/PDF pages.'
+      },
+      groq: {
+        id: 'groq',
+        name: 'Groq',
+        defaultModel: 'llama-3.3-70b-versatile',
+        models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'meta-llama/llama-4-scout-17b-16e-instruct'],
+        baseUrl: 'https://api.groq.com/openai/v1',
+        supportsAudioVideo: false,
+        notes: 'Fast free tier from console.groq.com.'
+      },
+      mistral: {
+        id: 'mistral',
+        name: 'Mistral AI',
+        defaultModel: 'mistral-small-latest',
+        models: ['mistral-small-latest', 'pixtral-12b-2409', 'mistral-large-latest'],
+        baseUrl: 'https://api.mistral.ai/v1',
+        supportsAudioVideo: false,
+        notes: 'Free tier at console.mistral.ai.'
+      },
+      together: {
+        id: 'together',
+        name: 'Together AI',
+        defaultModel: 'meta-llama/Llama-3.3-70B-Instruct-Turbo-Free',
+        models: ['meta-llama/Llama-3.3-70B-Instruct-Turbo-Free', 'Qwen/Qwen2.5-72B-Instruct-Turbo'],
+        baseUrl: 'https://api.together.xyz/v1',
+        supportsAudioVideo: false,
+        notes: 'Open-weights models with free & paid tiers.'
+      },
+      custom: {
+        id: 'custom',
+        name: 'Custom OpenAI-Compatible',
+        defaultModel: 'gpt-4o-mini',
+        models: ['gpt-4o-mini', 'llama3.2', 'qwen2.5'],
+        baseUrl: 'http://localhost:11434/v1',
+        supportsAudioVideo: false,
+        notes: 'Any OpenAI-compatible API (Ollama, LM Studio, DeepSeek, Fireworks, Cohere, etc.).'
+      }
+    };
+
+    // ==================== SMART JSON NORMALIZER ====================
+    function normalizeQuestionItem(raw, idx = 0) {
+      if (!raw || typeof raw !== 'object') return null;
+      const qText = raw.question || raw.q || raw.prompt || raw.stem || raw.title || raw.text || '';
+      if (!qText || typeof qText !== 'string') return null;
+
+      let options = raw.options || raw.choices || raw.answers || raw.alternatives || [];
+      if (options && !Array.isArray(options) && typeof options === 'object') {
+        options = Object.values(options).map(v => String(v));
+      }
+      options = Array.isArray(options)
+        ? options.map(o => typeof o === 'object' ? (o.text || o.label || JSON.stringify(o)) : String(o)).filter(Boolean)
+        : [];
+
+      const rawType = String(raw.type || '').toLowerCase();
+      const isNotebook = options.length < 2 || ['notebook', 'written', 'short', 'open', 'subjective', 'essay', 'free'].includes(rawType);
+
+      let correctIndex = null;
+      let correctAnswer = '';
+      const rawAns = raw.correctIndex ?? raw.correct_index ?? raw.answerIndex ?? raw.correct ?? raw.answer ?? raw.correct_answer ?? raw.solution ?? raw.ans;
+
+      if (!isNotebook && options.length >= 2) {
+        if (typeof rawAns === 'number') {
+          correctIndex = rawAns >= 0 && rawAns < options.length ? rawAns : (rawAns >= 1 && rawAns <= options.length ? rawAns - 1 : 0);
+        } else if (typeof rawAns === 'string') {
+          const trimmed = rawAns.trim();
+          if (/^[A-Za-z]$/.test(trimmed)) {
+            const idxFromLetter = trimmed.toUpperCase().charCodeAt(0) - 65;
+            if (idxFromLetter >= 0 && idxFromLetter < options.length) correctIndex = idxFromLetter;
+          } else if (/^\d+$/.test(trimmed)) {
+            const n = parseInt(trimmed, 10);
+            correctIndex = n >= 0 && n < options.length ? n : (n >= 1 && n <= options.length ? n - 1 : 0);
+          }
+          if (correctIndex === null) {
+            const foundIdx = options.findIndex(o => o.trim().toLowerCase() === trimmed.toLowerCase());
+            if (foundIdx !== -1) correctIndex = foundIdx;
+          }
+        }
+        if (correctIndex === null) correctIndex = 0;
+        correctAnswer = options[correctIndex] || String(rawAns || '');
+      } else {
+        correctAnswer = rawAns !== undefined && rawAns !== null ? String(rawAns).trim() : '';
+      }
+
+      let tags = raw.tags || raw.topics || raw.categories || [];
+      if (typeof tags === 'string') tags = tags.split(',').map(s => s.trim()).filter(Boolean);
+      if (raw.topic && !tags.includes(raw.topic)) tags = [...tags, raw.topic];
+      if (raw.category && !tags.includes(raw.category)) tags = [...tags, raw.category];
+      if (raw.subject && !tags.includes(raw.subject)) tags = [...tags, raw.subject];
+
+      return {
+        id: raw.id ? String(raw.id) : `q-${uid()}-${idx}`,
+        type: isNotebook ? 'notebook' : 'mcq',
+        question: qText.trim(),
+        options: isNotebook ? [] : options,
+        correctIndex: isNotebook ? null : correctIndex,
+        correctAnswer,
+        explanation: String(raw.explanation || raw.rationale || raw.note || '').trim(),
+        tags: [...new Set(tags.map(t => String(t).trim()).filter(Boolean))],
+        difficulty: ['easy', 'medium', 'hard'].includes(String(raw.difficulty).toLowerCase())
+          ? String(raw.difficulty).toLowerCase()
+          : 'medium'
+      };
+    }
+
+    function parseSmartJSON(rawText, fallbackTitle = 'Imported Question Book') {
+      const parsed = safeJSONParse(rawText);
+      const books = [];
+
+      const extractBook = (obj, defaultTitle) => {
+        const qList = Array.isArray(obj) ? obj : (obj.questions || obj.items || obj.quiz || obj.data || []);
+        const normalized = qList.map((q, i) => normalizeQuestionItem(q, i)).filter(Boolean);
+        if (normalized.length === 0) return null;
+        const derivedTags = [...new Set([
+          ...(Array.isArray(obj.tags) ? obj.tags : []),
+          ...normalized.flatMap(q => q.tags)
+        ])];
+        return {
+          id: `book-${uid()}`,
+          title: (!Array.isArray(obj) && (obj.title || obj.name || obj.bookName)) || defaultTitle,
+          description: (!Array.isArray(obj) && obj.description) || `${normalized.length} questions`,
+          tags: derivedTags.slice(0, 12),
+          createdAt: Date.now(),
+          questions: normalized
+        };
+      };
+
+      if (!Array.isArray(parsed) && Array.isArray(parsed.books)) {
+        parsed.books.forEach((b, idx) => {
+          const bk = extractBook(b, `Imported Book ${idx + 1}`);
+          if (bk) books.push(bk);
+        });
+      } else {
+        const bk = extractBook(parsed, fallbackTitle);
+        if (bk) books.push(bk);
+      }
+      return books;
+    }
+
+    function extractJSONFromAIResponse(text) {
+      if (!text) throw new Error('Empty AI response.');
+      return safeJSONParse(text);
+    }
+
+    // ==================== FILE & AI HELPERS ====================
+    const fileToBase64 = (file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        resolve({ base64: dataUrl.split(',')[1], dataUrl, mimeType: file.type || 'application/octet-stream' });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    async function extractPdfContent(file, renderImages = false, maxPages = 8) {
+      if (!window.pdfjsLib) throw new Error('PDF.js failed to load. Check your internet connection.');
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const totalPages = pdf.numPages;
+      const limit = Math.min(totalPages, maxPages);
+      let fullText = '';
+      const pageImages = [];
+
+      for (let p = 1; p <= limit; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        fullText += `\n--- Page ${p} ---\n${tc.items.map(i => i.str).join(' ')}`;
+        if (renderImages) {
+          const viewport = page.getViewport({ scale: 1.4 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          pageImages.push(canvas.toDataURL('image/jpeg', 0.8));
+        }
+      }
+      return { text: fullText.trim(), pageImages, totalPages, processedPages: limit };
+    }
+
+    async function callAIModel({ providerId, apiKey, model, baseUrl, prompt, mediaParts = [] }) {
+      if (!apiKey && providerId !== 'custom') {
+        throw new Error(`Please add your API key for ${AI_PROVIDERS[providerId]?.name || providerId} in AI Settings.`);
+      }
+
+      if (providerId === 'gemini') {
+        const parts = [{ text: prompt }];
+        mediaParts.forEach(m => parts.push({ inline_data: { mime_type: m.mimeType, data: m.base64 } }));
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { temperature: 0.3, responseMimeType: 'application/json' }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `Gemini API Error (${res.status})`);
+        return data.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || '';
+      }
+
+      const endpoint = `${(baseUrl || AI_PROVIDERS[providerId].baseUrl).replace(/\/$/, '')}/chat/completions`;
+      const headers = { 'Content-Type': 'application/json' };
+      if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+      if (providerId === 'openrouter') {
+        headers['HTTP-Referer'] = window.location.origin || 'http://localhost';
+        headers['X-Title'] = 'QuestionBook Studio';
+      }
+
+      const imageParts = mediaParts.filter(m => m.mimeType.startsWith('image/'));
+      const userContent = imageParts.length > 0
+        ? [
+            { type: 'text', text: prompt },
+            ...imageParts.map(img => ({ type: 'image_url', image_url: { url: img.dataUrl || `data:${img.mimeType};base64,${img.base64}` } }))
+          ]
+        : prompt;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model,
+          temperature: 0.3,
+          messages: [
+            { role: 'system', content: 'You are an expert educational content extractor. Output strictly valid JSON only.' },
+            { role: 'user', content: userContent }
+          ]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || data.message || `API Error (${res.status})`);
+      return data.choices?.[0]?.message?.content || '';
+    }
+
+    async function compileFilesForAI(selectedFiles, sourceText, providerId, renderPdfAsImages, onStatus) {
+      let compiledText = (sourceText || '').trim();
+      const mediaParts = [];
+      const providerMeta = AI_PROVIDERS[providerId];
+
+      for (const file of selectedFiles) {
+        const name = file.name.toLowerCase();
+        if (name.endsWith('.json') || name.endsWith('.txt') || name.endsWith('.md') || name.endsWith('.csv')) {
+          compiledText += `\n\n[File: ${file.name}]\n${await file.text()}`;
+        } else if (name.endsWith('.pdf') || file.type === 'application/pdf') {
+          if (providerId === 'gemini' && !renderPdfAsImages && file.size < 14 * 1024 * 1024) {
+            onStatus(`Encoding PDF "${file.name}" for Gemini...`);
+            const b64 = await fileToBase64(file);
+            mediaParts.push({ mimeType: 'application/pdf', base64: b64.base64, dataUrl: b64.dataUrl });
+          } else {
+            onStatus(`Reading PDF "${file.name}"...`);
+            const pdfData = await extractPdfContent(file, renderPdfAsImages, 8);
+            if (pdfData.text) compiledText += `\n\n[PDF: ${file.name}]\n${pdfData.text}`;
+            if (renderPdfAsImages) {
+              pdfData.pageImages.forEach(dataUrl => mediaParts.push({ mimeType: 'image/jpeg', base64: dataUrl.split(',')[1], dataUrl }));
+            }
+          }
+        } else if (file.type.startsWith('image/')) {
+          onStatus(`Encoding image "${file.name}"...`);
+          mediaParts.push(await fileToBase64(file));
+        } else if (file.type.startsWith('audio/') || file.type.startsWith('video/')) {
+          if (!providerMeta.supportsAudioVideo) {
+            throw new Error(`${providerMeta.name} does not support raw audio/video files. Use Google Gemini or paste a transcript.`);
+          }
+          onStatus(`Encoding media "${file.name}"...`);
+          mediaParts.push(await fileToBase64(file));
+        }
+      }
+      return { compiledText, mediaParts };
+    }
+
+    // ==================== REUSABLE ANIMATED POPUP MODAL ====================
+    function ConfirmModal({ dialog, onClose }) {
+      if (!dialog) return null;
+      return (
+        <div className="pi-modal-backdrop" onClick={onClose}>
+          <div className="pi-modal stack-4" style={{ maxWidth: '420px' }} onClick={e => e.stopPropagation()}>
+            <div className="stack-1">
+              <h3 className="pi-title" style={{ fontSize: '1.25rem' }}>{dialog.title}</h3>
+              <p className="small muted" style={{ margin: 0 }}>{dialog.message}</p>
+            </div>
+            <div className="row" style={{ justifyContent: 'flex-end', gap: '0.5rem' }}>
+              <button onClick={onClose} className="pi-btn pi-btn--secondary">Cancel</button>
+              <button
+                onClick={() => { dialog.onConfirm(); onClose(); }}
+                className="pi-btn pi-btn--primary"
+                style={dialog.danger ? { backgroundColor: 'var(--status-bad-text)', color: '#fff' } : {}}
+              >
+                {dialog.confirmLabel || 'Confirm'}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== MAIN APP ====================
+    function App() {
+      const [theme, setTheme] = useState(() => {
+        try { return localStorage.getItem('qb_theme') || 'light'; } catch { return 'light'; }
+      });
+
+      const [hideTags, setHideTags] = useState(() => {
+        try { return localStorage.getItem('qb_hide_tags') === 'true'; } catch { return false; }
+      });
+      const [showWelcome, setShowWelcome] = useState(() => {
+        try { return localStorage.getItem('qb_welcome_seen') !== 'true'; } catch { return false; }
+      });
+      useEffect(() => {
+        if (!showWelcome) return;
+        try {
+          localStorage.setItem('qb_welcome_seen', 'true');
+        } catch (error) {
+          console.warn('Could not save the welcome screen preference.', error);
+        }
+        const timer = setTimeout(() => setShowWelcome(false), 1800);
+        return () => clearTimeout(timer);
+      }, [showWelcome]);
+
+      useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+        const favicon = document.querySelector('link[rel="icon"]');
+        if (favicon) favicon.href = theme === 'dark' ? './logo-dark.svg' : './logo.svg';
+        try { localStorage.setItem('qb_theme', theme); } catch {}
+      }, [theme]);
+
+      useEffect(() => {
+        try { localStorage.setItem('qb_hide_tags', String(hideTags)); } catch {}
+      }, [hideTags]);
+
+      const [books, setBooks] = useState(() => {
+        try {
+          const saved = localStorage.getItem('qb_books_v2') || localStorage.getItem('qb_books_v1');
+          return saved ? JSON.parse(saved) : SAMPLE_BOOKS;
+        } catch { return SAMPLE_BOOKS; }
+      });
+
+      const [history, setHistory] = useState(() => {
+        try {
+          const saved = localStorage.getItem('qb_history_v1');
+          return saved ? JSON.parse(saved) : [];
+        } catch { return []; }
+      });
+
+      const [aiSettings, setAiSettings] = useState(() => {
+        try {
+          const saved = localStorage.getItem('qb_ai_v1');
+          return saved ? JSON.parse(saved) : {
+            activeProvider: 'gemini',
+            configs: {
+              gemini: { apiKey: '', model: 'gemini-2.0-flash', baseUrl: AI_PROVIDERS.gemini.baseUrl },
+              openrouter: { apiKey: '', model: 'google/gemini-2.0-flash-exp:free', baseUrl: AI_PROVIDERS.openrouter.baseUrl },
+              groq: { apiKey: '', model: 'llama-3.3-70b-versatile', baseUrl: AI_PROVIDERS.groq.baseUrl },
+              mistral: { apiKey: '', model: 'mistral-small-latest', baseUrl: AI_PROVIDERS.mistral.baseUrl },
+              together: { apiKey: '', model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo-Free', baseUrl: AI_PROVIDERS.together.baseUrl },
+              custom: { apiKey: '', model: 'gpt-4o-mini', baseUrl: 'http://localhost:11434/v1' }
+            }
+          };
+        } catch { return { activeProvider: 'gemini', configs: {} }; }
+      });
+
+      useEffect(() => { try { localStorage.setItem('qb_books_v2', JSON.stringify(books)); } catch {} }, [books]);
+      useEffect(() => { try { localStorage.setItem('qb_history_v1', JSON.stringify(history)); } catch {} }, [history]);
+      useEffect(() => { try { localStorage.setItem('qb_ai_v1', JSON.stringify(aiSettings)); } catch {} }, [aiSettings]);
+
+      const [view, setView] = useState('library');
+      const [selectedBookId, setSelectedBookId] = useState(() => books[0]?.id || null);
+      const [editingBookId, setEditingBookId] = useState(null);
+      const [activeSession, setActiveSession] = useState(null);
+      const [lastReport, setLastReport] = useState(null);
+      const [confirmDialog, setConfirmDialog] = useState(null);
+      const [toast, setToast] = useState('');
+
+      const showToast = (msg) => {
+        setToast(msg);
+        clearTimeout(window.__qbToastTimer);
+        window.__qbToastTimer = setTimeout(() => setToast(''), 2600);
+      };
+      const selectedBook = useMemo(() => books.find(b => b.id === selectedBookId) || books[0] || null, [books, selectedBookId]);
+      const toggleTheme = () => setTheme(t => t === 'light' ? 'dark' : 'light');
+
+      return (
+        <div>
+          {showWelcome && (
+            <div className="pi-welcome" aria-hidden="true">
+              <img className="pi-welcome__logo" src={theme === 'dark' ? './logo-dark.svg' : './logo.svg'} alt="" />
+            </div>
+          )}
+          {toast && <div className="pi-toast">{toast}</div>}
+          <ConfirmModal dialog={confirmDialog} onClose={() => setConfirmDialog(null)} />
+
+          {view === 'practice' && activeSession ? (
+            <PracticeRunner
+              sessionConfig={activeSession}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              hideTags={hideTags}
+              onToggleHideTags={() => setHideTags(h => !h)}
+              showToast={showToast}
+              onAskConfirm={setConfirmDialog}
+              onComplete={(report) => {
+                setLastReport(report);
+                setHistory(prev => [report, ...prev].slice(0, 50));
+                setActiveSession(null);
+                setView('summary');
+              }}
+              onAbort={() => { setActiveSession(null); setView('setup'); }}
+            />
+          ) : (
+            <>
+              <div className={showWelcome ? 'pi-home-arrive' : undefined}>
+              <header className="pi-topbar">
+                <div className="row" style={{ cursor: 'pointer' }} onClick={() => { setEditingBookId(null); setView('library'); }}>
+                  <img className="pi-brand-logo" src={theme === 'dark' ? './logo-dark.svg' : './logo.svg'} alt="" />
+                  <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, fontSize: '1.15rem', letterSpacing: '-0.02em' }}>
+                    QuestionBook
+                  </span>
+                </div>
+
+                <div className="pi-segmented">
+                  {[
+                    { id: 'library', label: 'Books' },
+                    { id: 'setup', label: 'Practice' },
+                    { id: 'ai_builder', label: 'Import / AI' },
+                    { id: 'analytics', label: 'Stats' },
+                  ].map(t => (
+                    <button
+                      key={t.id}
+                      onClick={() => { setEditingBookId(null); setView(t.id); }}
+                      className={`pi-segmented__item ${view === t.id ? 'is-active' : ''}`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="row" style={{ gap: '0.45rem' }}>
+                  <button
+                    onClick={() => { setHideTags(h => !h); showToast(!hideTags ? 'Tags hidden' : 'Tags visible'); }}
+                    className="pi-icon-btn pi-icon-btn--soft"
+                    title={hideTags ? 'Tags Hidden (click to show)' : 'Hide Tags'}
+                  >
+                    <Icon name={hideTags ? 'eyeOff' : 'tag'} size={15} />
+                  </button>
+                  <button
+                    onClick={() => setView('settings')}
+                    className="pi-icon-btn pi-icon-btn--soft"
+                    title="AI Providers & API Keys"
+                    style={view === 'settings' ? { borderColor: 'var(--text-primary)', background: 'var(--bg-surface-subtle)' } : {}}
+                  >
+                    <Icon name="settings" size={16} />
+                  </button>
+                  <button
+                    onClick={toggleTheme}
+                    className="pi-icon-btn pi-icon-btn--soft"
+                    title="Toggle Paper / Dark Ink Theme"
+                  >
+                    <Icon name={theme === 'light' ? 'moon' : 'sun'} size={16} />
+                  </button>
+                </div>
+              </header>
+
+              <main className="pi-container-app anim-fade-up" key={view + (editingBookId || '')}>
+                {view === 'library' && (
+                  <LibraryView
+                    books={books}
+                    setBooks={setBooks}
+                    hideTags={hideTags}
+                    onPractice={(bookId) => { setSelectedBookId(bookId); setView('setup'); }}
+                    onGoImport={() => setView('ai_builder')}
+                    editingBookId={editingBookId}
+                    setEditingBookId={setEditingBookId}
+                    aiSettings={aiSettings}
+                    onAskConfirm={setConfirmDialog}
+                    showToast={showToast}
+                  />
+                )}
+
+                {view === 'setup' && (
+                  <PracticeSetupView
+                    books={books}
+                    selectedBookId={selectedBook?.id}
+                    setSelectedBookId={setSelectedBookId}
+                    hideTags={hideTags}
+                    setHideTags={setHideTags}
+                    onLaunch={(sess) => { setActiveSession(sess); setView('practice'); }}
+                    onGoLibrary={() => setView('library')}
+                  />
+                )}
+
+                {view === 'summary' && lastReport && (
+                  <SessionReportView
+                    report={lastReport}
+                    onBackLibrary={() => setView('library')}
+                    onPracticeAgain={() => setView('setup')}
+                  />
+                )}
+
+                {view === 'ai_builder' && (
+                  <ImportAndAIView
+                    aiSettings={aiSettings}
+                    onAddBooks={(newBooks) => {
+                      setBooks(prev => [...newBooks, ...prev]);
+                      if (newBooks[0]) setSelectedBookId(newBooks[0].id);
+                      showToast(`Added ${newBooks.length} Question Book (${newBooks[0].questions.length} Qs)!`);
+                      setView('library');
+                    }}
+                    onOpenSettings={() => setView('settings')}
+                  />
+                )}
+
+                {view === 'analytics' && (
+                  <AnalyticsHistoryView
+                    history={history}
+                    onClearHistory={() => {
+                      setConfirmDialog({
+                        title: 'Clear Session History?',
+                        message: 'All recorded practice times and accuracy logs will be removed.',
+                        confirmLabel: 'Clear All',
+                        danger: true,
+                        onConfirm: () => { setHistory([]); showToast('History cleared'); }
+                      });
+                    }}
+                    onSelectReport={(r) => { setLastReport(r); setView('summary'); }}
+                  />
+                )}
+
+                {view === 'settings' && (
+                  <AISettingsView aiSettings={aiSettings} setAiSettings={setAiSettings} showToast={showToast} theme={theme} />
+                )}
+              </main>
+              </div>
+            </>
+          )}
+        </div>
+      );
+    }
+
+    // ==================== 1. LIBRARY VIEW ====================
+    function LibraryView({ books, setBooks, hideTags, onPractice, onGoImport, editingBookId, setEditingBookId, aiSettings, onAskConfirm, showToast }) {
+      const [search, setSearch] = useState('');
+      const [tagFilter, setTagFilter] = useState('ALL');
+      const [taggingBookId, setTaggingBookId] = useState(null);
+
+      const allTags = useMemo(() => {
+        const set = new Set();
+        books.forEach(b => {
+          (b.tags || []).forEach(t => set.add(t));
+          b.questions.forEach(q => (q.tags || []).forEach(t => set.add(t)));
+        });
+        return ['ALL', ...Array.from(set)];
+      }, [books]);
+
+      const filteredBooks = useMemo(() => {
+        return books.filter(b => {
+          const matchesSearch = !search ||
+            b.title.toLowerCase().includes(search.toLowerCase()) ||
+            b.description?.toLowerCase().includes(search.toLowerCase());
+          const bookTags = new Set([...(b.tags || []), ...b.questions.flatMap(q => q.tags || [])]);
+          return matchesSearch && (hideTags || tagFilter === 'ALL' || bookTags.has(tagFilter));
+        });
+      }, [books, search, tagFilter, hideTags]);
+
+      const createEmptyBook = () => {
+        const nb = {
+          id: `book-${uid()}`,
+          title: 'Untitled Question Book',
+          description: 'Notebook & MCQ practice set',
+          tags: ['Custom'],
+          createdAt: Date.now(),
+          questions: []
+        };
+        setBooks(prev => [nb, ...prev]);
+        setEditingBookId(nb.id);
+      };
+
+      const exportBookJSON = (book) => {
+        const blob = new Blob([JSON.stringify(book, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${book.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported JSON');
+      };
+
+      const autoTagBookWithAI = async (book) => {
+        const pId = aiSettings.activeProvider;
+        const cfg = aiSettings.configs[pId] || {};
+        if (!cfg.apiKey && pId !== 'custom') {
+          showToast('Add an AI API key in Settings first');
+          return;
+        }
+        setTaggingBookId(book.id);
+        showToast(`Auto-tagging "${book.title}"...`);
+        try {
+          const sample = book.questions.slice(0, 40).map(q => ({ id: q.id, question: q.question, options: q.options }));
+          const raw = await callAIModel({
+            providerId: pId,
+            apiKey: cfg.apiKey,
+            model: cfg.model || AI_PROVIDERS[pId].defaultModel,
+            baseUrl: cfg.baseUrl,
+            prompt: `Analyze these questions and return strictly JSON:
+{
+  "bookTags": ["tag1", "tag2"],
+  "questionUpdates": [{ "id": "id", "tags": ["topic"], "difficulty": "easy|medium|hard" }]
+}
+Questions: ${JSON.stringify(sample)}`
+          });
+          const data = extractJSONFromAIResponse(raw);
+          const map = new Map((data.questionUpdates || []).map(u => [u.id, u]));
+          setBooks(prev => prev.map(b => b.id !== book.id ? b : {
+            ...b,
+            tags: data.bookTags?.length ? [...new Set([...(b.tags || []), ...data.bookTags])] : b.tags,
+            questions: b.questions.map(q => {
+              const u = map.get(q.id);
+              return u ? { ...q, tags: u.tags?.length ? u.tags : q.tags, difficulty: ['easy', 'medium', 'hard'].includes(u.difficulty) ? u.difficulty : q.difficulty } : q;
+            })
+          }));
+          showToast(`Auto-tagged "${book.title}"`);
+        } catch (err) {
+          showToast(`Error: ${err.message}`);
+        } finally {
+          setTaggingBookId(null);
+        }
+      };
+
+      const editingBook = books.find(b => b.id === editingBookId);
+      if (editingBook) {
+        return (
+          <BookEditor
+            book={editingBook}
+            aiSettings={aiSettings}
+            showToast={showToast}
+            onSave={(updated) => {
+              setBooks(prev => prev.map(b => b.id === updated.id ? updated : b));
+              setEditingBookId(null);
+              showToast('Question Book saved');
+            }}
+            onCancel={() => setEditingBookId(null)}
+          />
+        );
+      }
+
+      return (
+        <div className="stack-5">
+          <div className="row-between">
+            <div>
+              <span className="pi-eyebrow">Library</span>
+              <h1 className="pi-title" style={{ marginTop: '0.2rem' }}>Question Books</h1>
+            </div>
+            <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button onClick={createEmptyBook} className="pi-btn pi-btn--secondary">
+                <Icon name="plus" size={15} /> New Book
+              </button>
+              <button onClick={onGoImport} className="pi-btn pi-btn--primary">
+                <Icon name="sparkles" size={15} /> Import / AI Build
+              </button>
+            </div>
+          </div>
+
+          <div className="stack-3">
+            <input
+              className="pi-input"
+              placeholder="Search your question books..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {!hideTags && (
+              <div className="row" style={{ flexWrap: 'wrap', gap: '0.45rem' }}>
+                {allTags.slice(0, 12).map(tag => (
+                  <button
+                    key={tag}
+                    onClick={() => setTagFilter(tag)}
+                    className={`pi-chip pi-chip--clickable ${tagFilter === tag ? 'pi-chip--active' : ''}`}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {filteredBooks.length === 0 ? (
+            <div className="pi-card" style={{ textAlign: 'center', padding: '3rem 1.5rem' }}>
+              <p className="muted">No Question Books found.</p>
+              <button onClick={onGoImport} className="pi-btn pi-btn--primary" style={{ marginTop: '0.75rem' }}>
+                Import JSON or Generate with AI
+              </button>
+            </div>
+          ) : (
+            <div className="pi-grid pi-grid-3">
+              {filteredBooks.map(book => {
+                const mcqCount = book.questions.filter(q => q.type === 'mcq').length;
+                const nbCount = book.questions.length - mcqCount;
+                const bookTags = [...new Set([...(book.tags || []), ...book.questions.flatMap(q => q.tags || [])])].slice(0, 5);
+                return (
+                  <div key={book.id} className="pi-card pi-card--interactive stack-4" style={{ justifyContent: 'space-between' }}>
+                    <div className="stack-2">
+                      <div className="row-between" style={{ alignItems: 'flex-start' }}>
+                        <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: '1.22rem', fontWeight: 600, lineHeight: 1.3 }}>
+                          {book.title}
+                        </h3>
+                        <span className="pi-chip" style={{ flexShrink: 0 }}>{book.questions.length} Qs</span>
+                      </div>
+                      <p className="muted small" style={{ margin: 0 }}>{book.description || 'No description'}</p>
+                      <div className="xs muted">
+                        {mcqCount > 0 && <span>{mcqCount} MCQ</span>}
+                        {mcqCount > 0 && nbCount > 0 && <span> • </span>}
+                        {nbCount > 0 && <span>{nbCount} Notebook</span>}
+                      </div>
+                      {!hideTags && bookTags.length > 0 && (
+                        <div className="row" style={{ flexWrap: 'wrap', gap: '0.35rem', paddingTop: '0.25rem' }}>
+                          {bookTags.map(t => <span key={t} className="pi-chip">#{t}</span>)}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="row-between" style={{ paddingTop: '0.85rem', borderTop: '1px solid var(--border-subtle)' }}>
+                      <button
+                        disabled={book.questions.length === 0}
+                        onClick={() => onPractice(book.id)}
+                        className="pi-btn pi-btn--primary"
+                        style={{ padding: '0.5rem 1rem' }}
+                      >
+                        <Icon name="play" size={14} /> Practice
+                      </button>
+
+                      <div className="row" style={{ gap: '0.35rem' }}>
+                        <button
+                          title="Auto-tag with AI"
+                          disabled={taggingBookId === book.id || book.questions.length === 0}
+                          onClick={() => autoTagBookWithAI(book)}
+                          className="pi-icon-btn pi-icon-btn--soft"
+                        >
+                          <Icon name="sparkles" size={14} />
+                        </button>
+                        <button
+                          title="Edit Book & AI Add"
+                          onClick={() => setEditingBookId(book.id)}
+                          className="pi-btn pi-btn--secondary"
+                          style={{ padding: '0.45rem 0.75rem', fontSize: 'var(--text-xs)' }}
+                        >
+                          Edit
+                        </button>
+                        <button title="Export JSON" onClick={() => exportBookJSON(book)} className="pi-icon-btn pi-icon-btn--soft">
+                          <Icon name="download" size={14} />
+                        </button>
+                        <button
+                          title="Delete Book"
+                          onClick={() => onAskConfirm({
+                            title: 'Delete Question Book?',
+                            message: `"${book.title}" and its ${book.questions.length} questions will be deleted.`,
+                            confirmLabel: 'Delete',
+                            danger: true,
+                            onConfirm: () => { setBooks(prev => prev.filter(b => b.id !== book.id)); showToast('Book deleted'); }
+                          })}
+                          className="pi-icon-btn pi-icon-btn--soft"
+                        >
+                          <Icon name="trash" size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==================== BOOK EDITOR WITH INTEGRATED AI BUILDER POPUP ====================
+    function BookEditor({ book, aiSettings, showToast, onSave, onCancel }) {
+      const [draft, setDraft] = useState(() => JSON.parse(JSON.stringify(book)));
+      const [aiModalOpen, setAiModalOpen] = useState(false);
+
+      const [aiPromptText, setAiPromptText] = useState('');
+      const [aiFiles, setAiFiles] = useState([]);
+      const [aiCount, setAiCount] = useState(5);
+      const [aiStyle, setAiStyle] = useState('mixed');
+      const [renderPdfImg, setRenderPdfImg] = useState(false);
+      const [aiBusy, setAiBusy] = useState(false);
+      const [aiStatus, setAiStatus] = useState('');
+      const [aiErr, setAiErr] = useState('');
+
+      const addQuestion = (qType = 'notebook') => {
+        setDraft(prev => ({
+          ...prev,
+          questions: [
+            ...prev.questions,
+            {
+              id: `q-${uid()}`,
+              type: qType,
+              question: '',
+              options: qType === 'mcq' ? ['Option A', 'Option B', 'Option C', 'Option D'] : [],
+              correctIndex: qType === 'mcq' ? 0 : null,
+              correctAnswer: qType === 'mcq' ? 'Option A' : '',
+              explanation: '',
+              tags: [],
+              difficulty: 'medium'
+            }
+          ]
+        }));
+      };
+
+      const updateQ = (idx, patch) => {
+        setDraft(prev => {
+          const qs = [...prev.questions];
+          qs[idx] = { ...qs[idx], ...patch };
+          return { ...prev, questions: qs };
+        });
+      };
+
+      const handleRunEditorAI = async () => {
+        const pId = aiSettings.activeProvider;
+        const cfg = aiSettings.configs[pId] || {};
+        const meta = AI_PROVIDERS[pId];
+        setAiErr('');
+        setAiBusy(true);
+        setAiStatus('Preparing material...');
+
+        try {
+          const { compiledText, mediaParts } = await compileFilesForAI(aiFiles, aiPromptText, pId, renderPdfImg, setAiStatus);
+          if (!compiledText && mediaParts.length === 0) {
+            throw new Error('Describe what questions to add, paste notes, or upload a PDF/image/media file.');
+          }
+
+          let styleInstruction = 'Mix MCQ ("mcq") and Notebook ("notebook") questions as appropriate.';
+          if (aiStyle === 'mcq') styleInstruction = 'Create ONLY Multiple Choice ("mcq") questions with 4 options.';
+          if (aiStyle === 'notebook') styleInstruction = 'Create ONLY Notebook ("notebook") questions ("options": [], "correctIndex": null) with worked answers in "correctAnswer".';
+          if (aiStyle === 'notebook_no_ans') styleInstruction = 'Create ONLY self-solved Notebook ("notebook") questions ("options": [], "correctIndex": null, "correctAnswer": "", "explanation": "") — pure practice prompts without giving away answers.';
+
+          setAiStatus(`Generating with ${meta.name}...`);
+          const prompt = `You are adding questions to an existing Question Book titled "${draft.title}".
+Existing tags in this book: ${(draft.tags || []).join(', ') || 'None yet'}.
+Generate ~${aiCount} new questions (or extract all questions from the attached file).
+${styleInstruction}
+
+Return STRICTLY valid JSON (double-escape all LaTeX backslashes as \\\\):
+{
+  "bookTags": ["tag1", "tag2"],
+  "questions": [
+    {
+      "type": "mcq" or "notebook",
+      "question": "Question text",
+      "options": [],
+      "correctIndex": null,
+      "correctAnswer": "",
+      "explanation": "",
+      "tags": ["Subtopic"],
+      "difficulty": "easy" | "medium" | "hard"
+    }
+  ]
+}
+
+USER INPUT / SOURCE:
+${compiledText.slice(0, 50000)}`;
+
+          const raw = await callAIModel({
+            providerId: pId,
+            apiKey: cfg.apiKey,
+            model: cfg.model || meta.defaultModel,
+            baseUrl: cfg.baseUrl,
+            prompt,
+            mediaParts
+          });
+
+          const parsed = extractJSONFromAIResponse(raw);
+          const qArr = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+          const normalized = qArr.map((q, i) => normalizeQuestionItem(q, i)).filter(Boolean);
+          if (normalized.length === 0) throw new Error('No valid questions returned.');
+
+          setDraft(prev => ({
+            ...prev,
+            tags: [...new Set([...(prev.tags || []), ...(parsed.bookTags || []), ...normalized.flatMap(q => q.tags)])].slice(0, 14),
+            questions: [...prev.questions, ...normalized]
+          }));
+
+          setAiModalOpen(false);
+          setAiPromptText('');
+          setAiFiles([]);
+          showToast(`Added ${normalized.length} AI questions!`);
+        } catch (err) {
+          setAiErr(err.message);
+        } finally {
+          setAiBusy(false);
+          setAiStatus('');
+        }
+      };
+
+      return (
+        <div className="stack-5" style={{ maxWidth: '860px', marginInline: 'auto' }}>
+          <div className="row-between">
+            <h2 className="pi-title">Edit Question Book</h2>
+            <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button onClick={() => setAiModalOpen(true)} className="pi-btn pi-btn--secondary">
+                <Icon name="sparkles" size={14} /> AI Add Questions
+              </button>
+              <button onClick={onCancel} className="pi-btn pi-btn--secondary">Cancel</button>
+              <button onClick={() => onSave(draft)} className="pi-btn pi-btn--primary">Save Book</button>
+            </div>
+          </div>
+
+          <div className="pi-card stack-3">
+            <div className="pi-grid pi-grid-2">
+              <div>
+                <label className="xs muted" style={{ display: 'block', marginBottom: '0.3rem' }}>Title</label>
+                <input className="pi-input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+              </div>
+              <div>
+                <label className="xs muted" style={{ display: 'block', marginBottom: '0.3rem' }}>Tags (comma-separated)</label>
+                <input
+                  className="pi-input"
+                  value={(draft.tags || []).join(', ')}
+                  onChange={(e) => setDraft({ ...draft, tags: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
+                />
+              </div>
+            </div>
+            <div>
+              <label className="xs muted" style={{ display: 'block', marginBottom: '0.3rem' }}>Description</label>
+              <input className="pi-input" value={draft.description || ''} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+            </div>
+          </div>
+
+          <div className="row-between">
+            <strong>Questions ({draft.questions.length})</strong>
+            <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button onClick={() => addQuestion('notebook')} className="pi-btn pi-btn--secondary">
+                <Icon name="pen" size={14} /> + Notebook Question
+              </button>
+              <button onClick={() => addQuestion('mcq')} className="pi-btn pi-btn--primary">
+                <Icon name="plus" size={14} /> + MCQ Question
+              </button>
+            </div>
+          </div>
+
+          <div className="stack-4">
+            {draft.questions.map((q, idx) => (
+              <div key={q.id} className="pi-card stack-3">
+                <div className="row-between">
+                  <span className="pi-eyebrow">Question #{idx + 1}</span>
+                  <div className="row" style={{ gap: '0.5rem' }}>
+                    <select
+                      className="pi-select"
+                      style={{ width: 'auto', padding: '0.35rem 0.65rem', fontSize: 'var(--text-xs)' }}
+                      value={q.type === 'mcq' ? 'mcq' : 'notebook'}
+                      onChange={(e) => {
+                        const t = e.target.value;
+                        updateQ(idx, {
+                          type: t,
+                          options: t === 'mcq' && q.options.length < 2 ? ['Option A', 'Option B', 'Option C', 'Option D'] : (t === 'notebook' ? [] : q.options),
+                          correctIndex: t === 'mcq' ? (q.correctIndex ?? 0) : null
+                        });
+                      }}
+                    >
+                      <option value="notebook">Notebook (Non-MCQ)</option>
+                      <option value="mcq">Multiple Choice (MCQ)</option>
+                    </select>
+                    <button
+                      onClick={() => setDraft(prev => ({ ...prev, questions: prev.questions.filter((_, i) => i !== idx) }))}
+                      className="pi-icon-btn pi-icon-btn--soft"
+                    >
+                      <Icon name="trash" size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                <textarea
+                  rows={2}
+                  className="pi-textarea"
+                  placeholder="Write the question prompt..."
+                  value={q.question}
+                  onChange={(e) => updateQ(idx, { question: e.target.value })}
+                />
+
+                {q.type === 'mcq' ? (
+                  <div className="pi-grid pi-grid-2">
+                    {q.options.map((opt, oIdx) => (
+                      <div key={oIdx} className="row" style={{ gap: '0.5rem' }}>
+                        <input
+                          type="radio"
+                          name={`ans-${q.id}`}
+                          checked={q.correctIndex === oIdx}
+                          onChange={() => updateQ(idx, { correctIndex: oIdx, correctAnswer: opt })}
+                        />
+                        <input
+                          className="pi-input"
+                          value={opt}
+                          onChange={(e) => {
+                            const opts = [...q.options];
+                            opts[oIdx] = e.target.value;
+                            updateQ(idx, { options: opts, correctAnswer: q.correctIndex === oIdx ? e.target.value : q.correctAnswer });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <textarea
+                    rows={2}
+                    className="pi-textarea"
+                    placeholder="Optional answer / solution (leave blank if you just want a [Next →] self-solve prompt)"
+                    value={q.correctAnswer}
+                    onChange={(e) => updateQ(idx, { correctAnswer: e.target.value })}
+                  />
+                )}
+
+                <div className="pi-grid pi-grid-2">
+                  <input
+                    className="pi-input"
+                    placeholder="Explanation / notes (optional)"
+                    value={q.explanation || ''}
+                    onChange={(e) => updateQ(idx, { explanation: e.target.value })}
+                  />
+                  <input
+                    className="pi-input"
+                    placeholder="Tags (comma-separated)"
+                    value={(q.tags || []).join(', ')}
+                    onChange={(e) => updateQ(idx, { tags: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {aiModalOpen && (
+            <div className="pi-modal-backdrop" onClick={() => !aiBusy && setAiModalOpen(false)}>
+              <div className="pi-modal stack-4" onClick={e => e.stopPropagation()}>
+                <div className="row-between">
+                  <div>
+                    <span className="pi-eyebrow">AI Assistant</span>
+                    <h3 className="pi-title" style={{ fontSize: '1.3rem' }}>Add Questions to "{draft.title}"</h3>
+                  </div>
+                  <button disabled={aiBusy} onClick={() => setAiModalOpen(false)} className="pi-icon-btn pi-icon-btn--soft">
+                    <Icon name="x" size={15} />
+                  </button>
+                </div>
+
+                <textarea
+                  rows={4}
+                  className="pi-textarea"
+                  placeholder="Describe what to generate (e.g. '5 harder calculus integration problems') or paste notes..."
+                  value={aiPromptText}
+                  onChange={e => setAiPromptText(e.target.value)}
+                />
+
+                <div className="pi-notebook-prompt stack-2" style={{ textAlign: 'center' }}>
+                  <label className="pi-btn pi-btn--secondary" style={{ cursor: 'pointer' }}>
+                    <Icon name="upload" size={14} /> Attach PDF / Image / Media
+                    <input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.json,audio/*,video/*" onChange={(e) => setAiFiles(Array.from(e.target.files || []))} style={{ display: 'none' }} />
+                  </label>
+                  {aiFiles.length > 0 && (
+                    <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap', gap: '0.35rem' }}>
+                      {aiFiles.map((f, i) => <span key={i} className="pi-chip">{f.name}</span>)}
+                    </div>
+                  )}
+                  <label className="row xs muted" style={{ justifyContent: 'center', cursor: 'pointer', gap: '0.4rem' }}>
+                    <input type="checkbox" checked={renderPdfImg} onChange={(e) => setRenderPdfImg(e.target.checked)} />
+                    Render PDF pages as images (for scanned PDFs)
+                  </label>
+                </div>
+
+                <div className="pi-grid pi-grid-2">
+                  <div>
+                    <label className="xs muted" style={{ display: 'block', marginBottom: '0.25rem' }}>Question Style</label>
+                    <select className="pi-select" value={aiStyle} onChange={e => setAiStyle(e.target.value)}>
+                      <option value="mixed">Mixed (MCQ + Notebook)</option>
+                      <option value="notebook_no_ans">Notebook Prompts Only (No Answers)</option>
+                      <option value="notebook">Notebook + Solutions</option>
+                      <option value="mcq">MCQ Only</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="xs muted" style={{ display: 'block', marginBottom: '0.25rem' }}>Count</label>
+                    <input type="number" min={1} max={50} className="pi-input" value={aiCount} onChange={e => setAiCount(Number(e.target.value) || 5)} />
+                  </div>
+                </div>
+
+                {aiStatus && <div className="xs muted">{aiStatus}</div>}
+                {aiErr && <div className="xs" style={{ color: 'var(--status-bad-text)' }}>{aiErr}</div>}
+
+                <div className="row" style={{ justifyContent: 'flex-end', gap: '0.5rem' }}>
+                  <button disabled={aiBusy} onClick={() => setAiModalOpen(false)} className="pi-btn pi-btn--secondary">Close</button>
+                  <button disabled={aiBusy} onClick={handleRunEditorAI} className="pi-btn pi-btn--primary">
+                    <Icon name="sparkles" size={14} /> {aiBusy ? 'Generating...' : 'Append to Book'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==================== 2. CLEAN PRACTICE SETUP ====================
+    function PracticeSetupView({ books, selectedBookId, setSelectedBookId, hideTags, setHideTags, onLaunch, onGoLibrary }) {
+      const [mode, setMode] = useState('complete');
+      const [amount, setAmount] = useState(10);
+      const [shuffle, setShuffle] = useState(true);
+      const [hideSolutions, setHideSolutions] = useState(false);
+      const [selectedTags, setSelectedTags] = useState([]);
+      const [timerMode, setTimerMode] = useState('stopwatch');
+      const [sessionMinutes, setSessionMinutes] = useState(15);
+      const [perQuestionSec, setPerQuestionSec] = useState(60);
+      const [doItBackDelay, setDoItBackDelay] = useState(3);
+
+      const book = books.find(b => b.id === selectedBookId) || books[0];
+
+      const availableTags = useMemo(() => {
+        if (!book) return [];
+        return [...new Set(book.questions.flatMap(q => q.tags || []))];
+      }, [book]);
+
+      const pool = useMemo(() => {
+        if (!book) return [];
+        if (selectedTags.length === 0) return book.questions;
+        return book.questions.filter(q => (q.tags || []).some(t => selectedTags.includes(t)));
+      }, [book, selectedTags]);
+
+      const start = () => {
+        if (!book || pool.length === 0) return;
+        const ordered = shuffle ? shuffleArray(pool) : [...pool];
+        let initialQueue = [];
+
+        if (mode === 'complete') {
+          initialQueue = ordered.map(q => ({ instanceId: uid(), question: q, source: 'normal' }));
+        } else if (mode === 'amount') {
+          const count = Math.max(1, Math.min(amount, ordered.length));
+          initialQueue = ordered.slice(0, count).map(q => ({ instanceId: uid(), question: q, source: 'normal' }));
+        } else {
+          for (let i = 0; i < 10; i++) {
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            initialQueue.push({ instanceId: uid(), question: pick, source: 'normal' });
+          }
+        }
+
+        onLaunch({
+          sessionId: `sess-${uid()}`,
+          bookId: book.id,
+          bookTitle: book.title,
+          mode,
+          pool,
+          initialQueue,
+          timerMode,
+          sessionLimitSec: sessionMinutes * 60,
+          questionLimitSec: perQuestionSec,
+          doItBackDelay: Math.max(1, doItBackDelay),
+          hideSolutions
+        });
+      };
+
+      if (!book) {
+        return (
+          <div className="pi-card" style={{ maxWidth: '520px', margin: '3rem auto', textAlign: 'center' }}>
+            <p className="muted">You don’t have any Question Books yet.</p>
+            <button onClick={onGoLibrary} className="pi-btn pi-btn--primary" style={{ marginTop: '0.75rem' }}>Go to Books</button>
+          </div>
+        );
+      }
+
+      return (
+        <div className="stack-5" style={{ maxWidth: '680px', marginInline: 'auto' }}>
+          <div style={{ textAlign: 'center' }}>
+            <span className="pi-eyebrow">New Session</span>
+            <h1 className="pi-title" style={{ marginTop: '0.25rem' }}>Begin Practice</h1>
+          </div>
+
+          <div className="pi-card stack-5">
+            <div className="stack-2">
+              <label className="xs muted" style={{ fontWeight: 600 }}>QUESTION BOOK</label>
+              <select
+                className="pi-select"
+                value={book.id}
+                onChange={(e) => { setSelectedBookId(e.target.value); setSelectedTags([]); }}
+              >
+                {books.map(b => <option key={b.id} value={b.id}>{b.title} ({b.questions.length} questions)</option>)}
+              </select>
+            </div>
+
+            {availableTags.length > 0 && (
+              <div className="stack-2">
+                <label className="xs muted" style={{ fontWeight: 600 }}>
+                  TOPICS ({selectedTags.length === 0 ? 'All' : `${selectedTags.length} selected`})
+                </label>
+                <div className="row" style={{ flexWrap: 'wrap', gap: '0.4rem' }}>
+                  {availableTags.map(t => {
+                    const active = selectedTags.includes(t);
+                    return (
+                      <button
+                        key={t}
+                        onClick={() => setSelectedTags(prev => active ? prev.filter(x => x !== t) : [...prev, t])}
+                        className={`pi-chip pi-chip--clickable ${active ? 'pi-chip--active' : ''}`}
+                      >
+                        {t}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="stack-2">
+              <label className="xs muted" style={{ fontWeight: 600 }}>ROUND TYPE</label>
+              <div className="pi-segmented pi-segmented--subtle" style={{ width: '100%' }}>
+                {[
+                  { id: 'complete', label: `All (${pool.length})` },
+                  { id: 'amount', label: 'Set Amount' },
+                  { id: 'infinite', label: 'Infinite Random' }
+                ].map(m => (
+                  <button
+                    key={m.id}
+                    style={{ flex: 1 }}
+                    onClick={() => setMode(m.id)}
+                    className={`pi-segmented__item ${mode === m.id ? 'is-active' : ''}`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              {mode === 'amount' && (
+                <div className="row" style={{ paddingTop: '0.4rem', flexWrap: 'wrap' }}>
+                  <span className="small muted">Questions:</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={pool.length}
+                    value={amount}
+                    onChange={(e) => setAmount(Number(e.target.value) || 1)}
+                    className="pi-input"
+                    style={{ width: '5.5rem', padding: '0.4rem 0.65rem' }}
+                  />
+                  {[5, 10, 20, 30].filter(n => n <= pool.length).map(n => (
+                    <button key={n} onClick={() => setAmount(n)} className="pi-chip pi-chip--clickable">{n}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="stack-2">
+              <label className="xs muted" style={{ fontWeight: 600 }}>TIMER</label>
+              <div className="pi-segmented pi-segmented--subtle" style={{ width: '100%' }}>
+                {[
+                  { id: 'stopwatch', label: 'Stopwatch' },
+                  { id: 'session_countdown', label: 'Session Limit' },
+                  { id: 'question_countdown', label: 'Per Question' },
+                  { id: 'none', label: 'Hidden' }
+                ].map(t => (
+                  <button
+                    key={t.id}
+                    style={{ flex: 1 }}
+                    onClick={() => setTimerMode(t.id)}
+                    className={`pi-segmented__item ${timerMode === t.id ? 'is-active' : ''}`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {timerMode === 'session_countdown' && (
+                <div className="row" style={{ paddingTop: '0.35rem' }}>
+                  <span className="small muted">Minutes:</span>
+                  <input type="number" min={1} max={180} value={sessionMinutes} onChange={(e) => setSessionMinutes(Number(e.target.value) || 10)} className="pi-input" style={{ width: '5.5rem', padding: '0.4rem 0.65rem' }} />
+                </div>
+              )}
+              {timerMode === 'question_countdown' && (
+                <div className="row" style={{ paddingTop: '0.35rem' }}>
+                  <span className="small muted">Seconds per question:</span>
+                  <input type="number" min={5} max={600} value={perQuestionSec} onChange={(e) => setPerQuestionSec(Number(e.target.value) || 45)} className="pi-input" style={{ width: '5.5rem', padding: '0.4rem 0.65rem' }} />
+                </div>
+              )}
+            </div>
+
+            <div className="row-between" style={{ paddingTop: '0.25rem', flexWrap: 'wrap' }}>
+              <div className="row" style={{ gap: '1rem', flexWrap: 'wrap' }}>
+                {mode !== 'infinite' && (
+                  <label className="row small muted" style={{ cursor: 'pointer', gap: '0.45rem' }}>
+                    <input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} />
+                    Shuffle order
+                  </label>
+                )}
+                <label className="row small muted" style={{ cursor: 'pointer', gap: '0.45rem' }}>
+                  <input type="checkbox" checked={hideTags} onChange={(e) => setHideTags(e.target.checked)} />
+                  Hide tags in session
+                </label>
+                <label className="row small muted" style={{ cursor: 'pointer', gap: '0.45rem' }}>
+                  <input type="checkbox" checked={hideSolutions} onChange={(e) => setHideSolutions(e.target.checked)} />
+                  Hide solutions in session
+                </label>
+              </div>
+
+              <div className="row small muted" style={{ gap: '0.4rem' }}>
+                <span>"Do it back" gap:</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={doItBackDelay}
+                  onChange={(e) => setDoItBackDelay(Number(e.target.value) || 3)}
+                  className="pi-input"
+                  style={{ width: '4rem', padding: '0.3rem 0.5rem' }}
+                />
+              </div>
+            </div>
+
+            <button
+              disabled={pool.length === 0}
+              onClick={start}
+              className="pi-btn pi-btn--primary"
+              style={{ width: '100%', padding: '0.85rem', fontSize: '1rem' }}
+            >
+              Start Practice ({pool.length} available)
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== 3. SIMPLIFIED PREMIUM PRACTICE RUNNER ====================
+    function PracticeRunner({ sessionConfig, theme, onToggleTheme, hideTags, onToggleHideTags, showToast, onAskConfirm, onComplete, onAbort }) {
+      const [queue, setQueue] = useState(sessionConfig.initialQueue);
+      const [currentIdx, setCurrentIdx] = useState(0);
+      const [phase, setPhase] = useState('main');
+      const [markedIds, setMarkedIds] = useState([]);
+      const [records, setRecords] = useState([]);
+      const [viewStates, setViewStates] = useState({});
+
+      const [selectedOption, setSelectedOption] = useState(null);
+      const [revealed, setRevealed] = useState(false);
+      const [hideSolutions, setHideSolutions] = useState(Boolean(sessionConfig.hideSolutions));
+      const [isPaused, setIsPaused] = useState(false);
+
+      const [sessionElapsedMs, setSessionElapsedMs] = useState(0);
+      const [questionElapsedMs, setQuestionElapsedMs] = useState(0);
+      const lastTickRef = useRef(Date.now());
+      const recordsRef = useRef(records);
+      recordsRef.current = records;
+
+      const currentItem = queue[currentIdx];
+      const currentQ = currentItem?.question;
+      const isNotebook = currentQ && currentQ.type !== 'mcq';
+      const hasAnswerOrExp = Boolean((currentQ?.correctAnswer && currentQ.correctAnswer.trim()) || (currentQ?.explanation && currentQ.explanation.trim()));
+      const isMarked = currentQ ? markedIds.includes(currentQ.id) : false;
+
+      useEffect(() => {
+        lastTickRef.current = Date.now();
+        const interval = setInterval(() => {
+          const now = Date.now();
+          const delta = now - lastTickRef.current;
+          lastTickRef.current = now;
+          if (!isPaused) {
+            setSessionElapsedMs(prev => prev + delta);
+            setQuestionElapsedMs(prev => prev + delta);
+          }
+        }, 200);
+        return () => clearInterval(interval);
+      }, [isPaused]);
+
+      useEffect(() => {
+        if (sessionConfig.timerMode === 'session_countdown' && sessionElapsedMs >= sessionConfig.sessionLimitSec * 1000) {
+          finalizeSession(recordsRef.current, sessionElapsedMs);
+        }
+      }, [sessionElapsedMs]);
+
+      useEffect(() => {
+        if (sessionConfig.timerMode === 'question_countdown' && !revealed && currentQ) {
+          if (questionElapsedMs >= sessionConfig.questionLimitSec * 1000) {
+            if (isNotebook) {
+              if (hasAnswerOrExp) setRevealed(true);
+              else handleNotebookNextOnly();
+            } else {
+              const rec = {
+                recordId: uid(),
+                instanceId: currentItem.instanceId,
+                questionId: currentQ.id,
+                questionText: currentQ.question,
+                type: 'mcq',
+                tags: currentQ.tags || [],
+                action: 'answered',
+                isCorrect: false,
+                userAnswer: '(Time Expired)',
+                correctAnswer: currentQ.correctAnswer,
+                timeMs: questionElapsedMs,
+                timestamp: Date.now()
+              };
+              setRevealed(true);
+              setRecords(prev => [...prev, rec]);
+            }
+          }
+        }
+      }, [questionElapsedMs, revealed]);
+
+      const saveInstanceState = (instId, stateObj) => {
+        if (!instId) return;
+        setViewStates(prev => ({ ...prev, [instId]: stateObj }));
+      };
+
+      const loadQuestionAtIndex = (targetIdx, targetQueue = queue) => {
+        const item = targetQueue[targetIdx];
+        const saved = item ? viewStates[item.instanceId] : null;
+        setCurrentIdx(targetIdx);
+        setSelectedOption(saved ? saved.selectedOption : null);
+        setRevealed(saved ? saved.revealed : false);
+        setQuestionElapsedMs(0);
+      };
+
+      const finalizeSession = (finalRecords, finalElapsedMs) => {
+        const answered = finalRecords.filter(r => r.action === 'answered');
+        const graded = answered.filter(r => r.isCorrect !== null);
+        const correctCount = graded.filter(r => r.isCorrect).length;
+        onComplete({
+          id: sessionConfig.sessionId,
+          bookId: sessionConfig.bookId,
+          bookTitle: sessionConfig.bookTitle,
+          mode: sessionConfig.mode,
+          timerMode: sessionConfig.timerMode,
+          completedAt: Date.now(),
+          totalTimeMs: finalElapsedMs,
+          answeredCount: graded.length,
+          practicedCount: answered.length,
+          correctCount,
+          doItBackCount: finalRecords.filter(r => r.action === 'do_it_back').length,
+          markedCount: markedIds.length,
+          records: finalRecords
+        });
+      };
+
+      const advanceQueue = (updatedRecords, updatedQueue = queue, currentMarked = markedIds) => {
+        const nextIdx = currentIdx + 1;
+
+        if (sessionConfig.mode === 'infinite' && phase === 'main') {
+          if (nextIdx >= updatedQueue.length - 3) {
+            const extra = [];
+            for (let i = 0; i < 6; i++) {
+              const pick = sessionConfig.pool[Math.floor(Math.random() * sessionConfig.pool.length)];
+              extra.push({ instanceId: uid(), question: pick, source: 'normal' });
+            }
+            updatedQueue = [...updatedQueue, ...extra];
+            setQueue(updatedQueue);
+          }
+          loadQuestionAtIndex(nextIdx, updatedQueue);
+          return;
+        }
+
+        if (nextIdx < updatedQueue.length) {
+          loadQuestionAtIndex(nextIdx, updatedQueue);
+          return;
+        }
+
+        if (phase === 'main' && currentMarked.length > 0) {
+          const markedQs = [];
+          const seen = new Set();
+          sessionConfig.pool.forEach(q => {
+            if (currentMarked.includes(q.id) && !seen.has(q.id)) {
+              seen.add(q.id);
+              markedQs.push({ instanceId: uid(), question: q, source: 'review' });
+            }
+          });
+          if (markedQs.length > 0) {
+            setPhase('review');
+            setQueue(markedQs);
+            setCurrentIdx(0);
+            setSelectedOption(null);
+            setRevealed(false);
+            setQuestionElapsedMs(0);
+            showToast(`Reviewing ${markedQs.length} marked questions`);
+            return;
+          }
+        }
+
+        finalizeSession(updatedRecords, sessionElapsedMs);
+      };
+
+      const handleGoBack = () => {
+        if (currentIdx <= 0) return;
+        saveInstanceState(currentItem.instanceId, { selectedOption, revealed });
+        loadQuestionAtIndex(currentIdx - 1);
+      };
+
+      const handleCheckMCQ = () => {
+        if (!currentQ || revealed || selectedOption === null) return;
+        const isCorrect = selectedOption === currentQ.correctIndex;
+        saveInstanceState(currentItem.instanceId, { selectedOption, revealed: true });
+        setRevealed(true);
+
+        const alreadyLogged = records.some(r => r.instanceId === currentItem.instanceId && r.action === 'answered');
+        if (!alreadyLogged) {
+          const rec = {
+            recordId: uid(),
+            instanceId: currentItem.instanceId,
+            questionId: currentQ.id,
+            questionText: currentQ.question,
+            type: 'mcq',
+            tags: currentQ.tags || [],
+            action: 'answered',
+            isCorrect,
+            userAnswer: currentQ.options[selectedOption],
+            correctAnswer: currentQ.correctAnswer,
+            timeMs: questionElapsedMs,
+            timestamp: Date.now()
+          };
+          setRecords(prev => [...prev, rec]);
+        }
+      };
+
+      const handleNotebookNextOnly = () => {
+        const alreadyLogged = records.some(r => r.instanceId === currentItem.instanceId);
+        let nextRecs = records;
+        if (!alreadyLogged) {
+          const rec = {
+            recordId: uid(),
+            instanceId: currentItem.instanceId,
+            questionId: currentQ.id,
+            questionText: currentQ.question,
+            type: 'notebook',
+            tags: currentQ.tags || [],
+            action: 'answered',
+            isCorrect: null,
+            userAnswer: 'Solved in Notebook',
+            correctAnswer: '',
+            timeMs: questionElapsedMs,
+            timestamp: Date.now()
+          };
+          nextRecs = [...records, rec];
+          setRecords(nextRecs);
+        }
+        saveInstanceState(currentItem.instanceId, { selectedOption: null, revealed: true });
+        advanceQueue(nextRecs);
+      };
+
+      const handleGradeNotebook = (isCorrect) => {
+        const alreadyLogged = records.some(r => r.instanceId === currentItem.instanceId && r.action === 'answered');
+        let nextRecs = records;
+        if (!alreadyLogged) {
+          const rec = {
+            recordId: uid(),
+            instanceId: currentItem.instanceId,
+            questionId: currentQ.id,
+            questionText: currentQ.question,
+            type: 'notebook',
+            tags: currentQ.tags || [],
+            action: 'answered',
+            isCorrect,
+            userAnswer: 'Solved in Notebook',
+            correctAnswer: currentQ.correctAnswer,
+            timeMs: questionElapsedMs,
+            timestamp: Date.now()
+          };
+          nextRecs = [...records, rec];
+          setRecords(nextRecs);
+        }
+        saveInstanceState(currentItem.instanceId, { selectedOption: null, revealed: true });
+        advanceQueue(nextRecs);
+      };
+
+      const handleSkipOrNext = () => {
+        const alreadyLogged = records.some(r => r.instanceId === currentItem.instanceId);
+        let nextRecs = records;
+        if (!alreadyLogged && !revealed) {
+          const rec = {
+            recordId: uid(),
+            instanceId: currentItem.instanceId,
+            questionId: currentQ.id,
+            questionText: currentQ.question,
+            type: currentQ.type,
+            tags: currentQ.tags || [],
+            action: 'skipped',
+            isCorrect: false,
+            userAnswer: '(Skipped)',
+            correctAnswer: currentQ.correctAnswer,
+            timeMs: questionElapsedMs,
+            timestamp: Date.now()
+          };
+          nextRecs = [...records, rec];
+          setRecords(nextRecs);
+        }
+        advanceQueue(nextRecs);
+      };
+
+      const handleDoItBack = () => {
+        const rec = {
+          recordId: uid(),
+          instanceId: currentItem.instanceId,
+          questionId: currentQ.id,
+          questionText: currentQ.question,
+          type: currentQ.type,
+          tags: currentQ.tags || [],
+          action: 'do_it_back',
+          isCorrect: null,
+          userAnswer: '(Brought Back)',
+          correctAnswer: currentQ.correctAnswer,
+          timeMs: questionElapsedMs,
+          timestamp: Date.now()
+        };
+        const nextRecs = [...records, rec];
+        setRecords(nextRecs);
+
+        const insertPos = Math.min(queue.length, currentIdx + 1 + sessionConfig.doItBackDelay);
+        const updatedQueue = [...queue];
+        updatedQueue.splice(insertPos, 0, { instanceId: uid(), question: currentQ, source: 'do_it_back' });
+        setQueue(updatedQueue);
+        showToast(`Will reappear in ${sessionConfig.doItBackDelay} questions`);
+        advanceQueue(nextRecs, updatedQueue, markedIds);
+      };
+
+      const toggleMark = () => {
+        if (!currentQ) return;
+        const willMark = !markedIds.includes(currentQ.id);
+        setMarkedIds(prev => willMark ? [...prev, currentQ.id] : prev.filter(id => id !== currentQ.id));
+        showToast(willMark ? 'Marked for end-of-round review' : 'Removed review mark');
+      };
+
+      const finishOrReviewNow = () => {
+        if (phase === 'main' && markedIds.length > 0) {
+          const markedQs = [];
+          const seen = new Set();
+          sessionConfig.pool.forEach(q => {
+            if (markedIds.includes(q.id) && !seen.has(q.id)) {
+              seen.add(q.id);
+              markedQs.push({ instanceId: uid(), question: q, source: 'review' });
+            }
+          });
+          setPhase('review');
+          setQueue(markedQs);
+          setCurrentIdx(0);
+          setSelectedOption(null);
+          setRevealed(false);
+          setQuestionElapsedMs(0);
+          showToast(`Reviewing ${markedQs.length} marked questions`);
+        } else {
+          finalizeSession(records, sessionElapsedMs);
+        }
+      };
+
+      useEffect(() => {
+        const onKey = (e) => {
+          if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+          if (!currentQ || isPaused) return;
+
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            handleGoBack();
+            return;
+          }
+
+          if (!isNotebook && !revealed && e.key >= '1' && e.key <= '4') {
+            const idx = Number(e.key) - 1;
+            if (idx < currentQ.options.length) setSelectedOption(idx);
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (isNotebook) {
+              if (!hasAnswerOrExp) handleNotebookNextOnly();
+              else if (!revealed) {
+                saveInstanceState(currentItem.instanceId, { selectedOption: null, revealed: true });
+                setRevealed(true);
+              } else {
+                handleGradeNotebook(true);
+              }
+            } else {
+              if (!revealed && selectedOption !== null) handleCheckMCQ();
+              else handleSkipOrNext();
+            }
+          } else if (e.key.toLowerCase() === 'r') {
+            toggleMark();
+          } else if (e.key.toLowerCase() === 'b') {
+            handleDoItBack();
+          }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      });
+
+      if (!currentQ) return null;
+
+      const doneInPhase = currentIdx + (revealed ? 1 : 0);
+      const progressPct = sessionConfig.mode === 'infinite' && phase === 'main'
+        ? 100
+        : Math.min(100, Math.round((doneInPhase / Math.max(1, queue.length)) * 100));
+
+      let clockStr = formatClock(sessionElapsedMs / 1000);
+      if (sessionConfig.timerMode === 'session_countdown') {
+        clockStr = formatClock(Math.max(0, sessionConfig.sessionLimitSec - sessionElapsedMs / 1000));
+      } else if (sessionConfig.timerMode === 'question_countdown') {
+        clockStr = `${Math.ceil(Math.max(0, sessionConfig.questionLimitSec - questionElapsedMs / 1000))}s`;
+      }
+
+      return (
+        <div>
+          <header className="pi-topbar" style={{ borderBottom: 'none' }}>
+            <button
+              onClick={() => onAskConfirm({
+                title: 'Exit Practice Session?',
+                message: 'Your current progress will not be saved to stats unless you click Finish.',
+                confirmLabel: 'Exit',
+                onConfirm: onAbort
+              })}
+              className="pi-btn pi-btn--ghost"
+            >
+              <Icon name="arrowLeft" size={16} /> Exit
+            </button>
+
+            <div style={{ flex: 1, maxWidth: '340px', marginInline: 'auto' }} className="stack-1">
+              <div className="row-between xs muted" style={{ marginBottom: '0.25rem' }}>
+                <span>
+                  {phase === 'review'
+                    ? `Review ${currentIdx + 1} / ${queue.length}`
+                    : sessionConfig.mode === 'infinite'
+                      ? `Infinite • ${records.filter(r => r.action === 'answered').length} done`
+                      : `${currentIdx + 1} of ${queue.length}`}
+                </span>
+                {markedIds.length > 0 && <span>{markedIds.length} marked</span>}
+              </div>
+              <div className="pi-progress-track">
+                <div className="pi-progress-fill" style={{ width: `${progressPct}%` }} />
+              </div>
+            </div>
+
+            <div className="row" style={{ gap: '0.45rem' }}>
+              {sessionConfig.timerMode !== 'none' && (
+                <span className="mono xs muted" style={{ fontWeight: 600 }}>{clockStr}</span>
+              )}
+              <button
+                onClick={() => { onToggleHideTags(); showToast(!hideTags ? 'Tags hidden' : 'Tags visible'); }}
+                className="pi-icon-btn pi-icon-btn--soft"
+                title={hideTags ? 'Show Tags' : 'Hide Tags'}
+              >
+                <Icon name={hideTags ? 'eyeOff' : 'tag'} size={14} />
+              </button>
+              <button
+                onClick={() => { setHideSolutions(!hideSolutions); showToast(hideSolutions ? 'Solutions visible' : 'Solutions hidden'); }}
+                className="pi-icon-btn pi-icon-btn--soft"
+                title={hideSolutions ? 'Show Solutions' : 'Hide Solutions'}
+                aria-label={hideSolutions ? 'Show Solutions' : 'Hide Solutions'}
+              >
+                <Icon name={hideSolutions ? 'eyeOff' : 'eye'} size={14} />
+              </button>
+              <button onClick={() => setIsPaused(p => !p)} className="pi-icon-btn pi-icon-btn--soft" title="Pause">
+                <Icon name={isPaused ? 'play' : 'pause'} size={14} />
+              </button>
+              <button onClick={finishOrReviewNow} className="pi-btn pi-btn--secondary" style={{ padding: '0.42rem 0.85rem', fontSize: 'var(--text-xs)' }}>
+                {phase === 'main' && markedIds.length > 0 ? `Review (${markedIds.length})` : 'Finish'}
+              </button>
+            </div>
+          </header>
+
+          <main className="pi-container-reading">
+            {isPaused ? (
+              <div className="pi-card anim-fade-up" style={{ textAlign: 'center', padding: '4rem 2rem', marginTop: '2rem' }}>
+                <h2 className="pi-title">Session Paused</h2>
+                <p className="muted small" style={{ marginTop: '0.5rem', marginBottom: '1.5rem' }}>Take a breath. Your timer is paused.</p>
+                <button onClick={() => setIsPaused(false)} className="pi-btn pi-btn--primary">Resume Practice</button>
+              </div>
+            ) : (
+              <div
+                key={currentItem.instanceId}
+                className={`anim-enter stack-5 ${isNotebook ? 'pi-notebook-center' : ''}`}
+              >
+                <div className={isNotebook ? 'stack-2' : 'row-between'} style={isNotebook ? { alignItems: 'center' } : {}}>
+                  <div className="pi-eyebrow">
+                    {isNotebook ? <><Icon name="pen" size={13} /> Notebook Question</> : 'Multiple Choice'}
+                    {currentItem.source === 'do_it_back' && <span>• Brought Back</span>}
+                    {currentItem.source === 'review' && <span>• Review</span>}
+                  </div>
+                  {!hideTags && (currentQ.tags || []).length > 0 && (
+                    <div className="row" style={{ gap: '0.35rem', justifyContent: isNotebook ? 'center' : 'flex-start', flexWrap: 'wrap' }}>
+                      {currentQ.tags.slice(0, 4).map(t => <span key={t} className="pi-chip">#{t}</span>)}
+                    </div>
+                  )}
+                </div>
+
+                <h1 className="pi-question-stem"><MathText text={currentQ.question} /></h1>
+
+                {!isNotebook ? (
+                  <div className="stack-3" style={{ width: '100%' }}>
+                    {currentQ.options.map((opt, idx) => {
+                      const isSel = selectedOption === idx;
+                      const isCor = idx === currentQ.correctIndex;
+                      let cls = 'pi-option';
+                      if (revealed && !hideSolutions) {
+                        if (isCor) cls += ' is-correct';
+                        else if (isSel) cls += ' is-wrong';
+                      } else if (isSel) {
+                        cls += ' is-selected';
+                      }
+                      return (
+                        <button
+                          key={idx}
+                          disabled={revealed}
+                          onClick={() => setSelectedOption(idx)}
+                          className={cls}
+                        >
+                          <span className="pi-option__letter">{String.fromCharCode(65 + idx)}</span>
+                          <span style={{ flex: 1 }}><MathText text={opt} /></span>
+                          {revealed && !hideSolutions && isCor && <Icon name="check" size={18} />}
+                          {revealed && !hideSolutions && isSel && !isCor && <Icon name="x" size={18} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="stack-4" style={{ width: '100%', maxWidth: '58ch', alignItems: 'center' }}>
+                    {!revealed && (
+                      <p className="small muted" style={{ margin: 0 }}>
+                        {hasAnswerOrExp
+                          ? `Solve this in your notebook, then press Enter or ${hideSolutions ? 'Continue' : 'Reveal Solution'}.`
+                          : 'Solve this on your own in your notebook, then press Enter or Next.'}
+                      </p>
+                    )}
+
+                    {revealed && !hideSolutions && currentQ.correctAnswer && (
+                      <div className="pi-solution-reveal stack-2">
+                        <span className="pi-eyebrow">Solution / Answer Key</span>
+                        <div className="pi-prose pi-prose--serif" style={{ whiteSpace: 'pre-wrap' }}>
+                          <MathText text={currentQ.correctAnswer} />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {revealed && !hideSolutions && currentQ.explanation && (
+                  <div className="pi-card anim-fade-up" style={{ background: 'var(--bg-surface-subtle)', borderColor: 'var(--border-subtle)', width: '100%', maxWidth: isNotebook ? '58ch' : '100%', textAlign: 'left' }}>
+                    <span className="pi-eyebrow" style={{ marginBottom: '0.35rem' }}>Explanation</span>
+                    <div className="pi-prose small" style={{ margin: 0 }}><MathText text={currentQ.explanation} /></div>
+                  </div>
+                )}
+              </div>
+            )}
+          </main>
+
+          {!isPaused && (
+            <div className="pi-dock-backdrop">
+              <div className="pi-dock">
+                <button
+                  disabled={currentIdx === 0}
+                  onClick={handleGoBack}
+                  title="Previous question (← Left Arrow)"
+                  className="pi-icon-btn"
+                >
+                  <Icon name="arrowLeft" size={16} />
+                </button>
+
+                <button
+                  onClick={toggleMark}
+                  title="Mark for review at the end (R)"
+                  className={`pi-icon-btn ${isMarked ? 'pi-icon-btn--flagged' : ''}`}
+                >
+                  <Icon name="flag" size={16} />
+                </button>
+
+                <button
+                  onClick={handleDoItBack}
+                  title={`Bring back ${sessionConfig.doItBackDelay} questions later (B)`}
+                  className="pi-btn pi-btn--dock-light"
+                >
+                  <Icon name="repeat" size={15} /> Do it back
+                </button>
+
+                {isNotebook ? (
+                  !hasAnswerOrExp ? (
+                    <button onClick={handleNotebookNextOnly} className="pi-btn pi-btn--dock" title="Next question (Enter)">
+                      Next <Icon name="arrowRight" size={15} />
+                    </button>
+                  ) : !revealed ? (
+                    <>
+                      <button onClick={handleSkipOrNext} className="pi-btn pi-btn--dock-light">Skip</button>
+                      <button
+                        onClick={() => { saveInstanceState(currentItem.instanceId, { selectedOption: null, revealed: true }); setRevealed(true); }}
+                        className="pi-btn pi-btn--dock"
+                      >
+                        {hideSolutions ? 'Continue' : 'Reveal Solution'}
+                      </button>
+                    </>
+                  ) : (
+                    <div className="pi-segmented">
+                      <button onClick={() => handleGradeNotebook(false)} className="pi-segmented__item" style={{ color: '#e8aba4' }}>
+                        Missed
+                      </button>
+                      <button onClick={() => handleGradeNotebook(true)} className="pi-segmented__item is-active">
+                        Got It ✓
+                      </button>
+                    </div>
+                  )
+                ) : !revealed ? (
+                  <>
+                    <button onClick={handleSkipOrNext} className="pi-btn pi-btn--dock-light">Skip</button>
+                    <button disabled={selectedOption === null} onClick={handleCheckMCQ} className="pi-btn pi-btn--dock">
+                      Check Answer
+                    </button>
+                  </>
+                ) : (
+                  <button onClick={handleSkipOrNext} className="pi-btn pi-btn--dock" title="Next question (Enter)">
+                    Next <Icon name="arrowRight" size={15} />
+                  </button>
+                )}
+
+                <button onClick={onToggleTheme} className="pi-icon-btn" title="Toggle Theme">
+                  <Icon name={theme === 'light' ? 'moon' : 'sun'} size={16} />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==================== 4. SESSION REPORT ====================
+    function SessionReportView({ report, onBackLibrary, onPracticeAgain }) {
+      const graded = report.records.filter(r => r.action === 'answered' && r.isCorrect !== null);
+      const accuracy = graded.length ? Math.round((report.correctCount / graded.length) * 100) : null;
+      const avgTimeMs = report.records.length ? report.totalTimeMs / report.records.length : 0;
+      const sorted = [...report.records].sort((a, b) => b.timeMs - a.timeMs);
+      const maxTimeMs = Math.max(1000, ...report.records.map(r => r.timeMs));
+
+      const tagStats = useMemo(() => {
+        const map = {};
+        report.records.filter(r => r.action === 'answered').forEach(r => {
+          const tags = r.tags?.length ? r.tags : ['General'];
+          tags.forEach(t => {
+            if (!map[t]) map[t] = { tag: t, total: 0, graded: 0, correct: 0, timeMs: 0 };
+            map[t].total += 1;
+            if (r.isCorrect !== null) {
+              map[t].graded += 1;
+              if (r.isCorrect) map[t].correct += 1;
+            }
+            map[t].timeMs += r.timeMs;
+          });
+        });
+        return Object.values(map);
+      }, [report]);
+
+      return (
+        <div className="stack-5" style={{ maxWidth: '920px', marginInline: 'auto' }}>
+          <div className="row-between">
+            <div>
+              <span className="pi-eyebrow">Session Complete</span>
+              <h1 className="pi-title" style={{ marginTop: '0.2rem' }}>{report.bookTitle}</h1>
+              <p className="xs muted" style={{ marginTop: '0.25rem' }}>{new Date(report.completedAt).toLocaleString()}</p>
+            </div>
+            <div className="row" style={{ gap: '0.5rem' }}>
+              <button onClick={onBackLibrary} className="pi-btn pi-btn--secondary">Books</button>
+              <button onClick={onPracticeAgain} className="pi-btn pi-btn--primary">Practice Again</button>
+            </div>
+          </div>
+
+          <div className="pi-grid pi-grid-4">
+            <div className="pi-card">
+              <div className="xs muted">{accuracy !== null ? 'Accuracy' : 'Practiced'}</div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 600 }}>
+                {accuracy !== null ? `${accuracy}%` : `${report.practicedCount || report.records.length}`}
+              </div>
+              <div className="xs muted">
+                {accuracy !== null ? `${report.correctCount} / ${graded.length} graded` : 'Self-solved questions'}
+              </div>
+            </div>
+            <div className="pi-card">
+              <div className="xs muted">Total Time</div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 600 }}>{formatDuration(report.totalTimeMs)}</div>
+              <div className="xs muted">{report.records.length} visits</div>
+            </div>
+            <div className="pi-card">
+              <div className="xs muted">Average / Question</div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 600 }}>{formatDuration(avgTimeMs)}</div>
+              <div className="xs muted">Fastest: {sorted.length ? formatDuration(sorted[sorted.length - 1].timeMs) : '-'}</div>
+            </div>
+            <div className="pi-card">
+              <div className="xs muted">Slowest Question</div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 600 }}>{sorted[0] ? formatDuration(sorted[0].timeMs) : '-'}</div>
+              <div className="xs muted">Do-it-back: {report.doItBackCount} • Marked: {report.markedCount}</div>
+            </div>
+          </div>
+
+          <div className="pi-card stack-3">
+            <strong>Time Spent Per Question</strong>
+            <div className="stack-3" style={{ maxHeight: '280px', overflowY: 'auto', paddingRight: '0.25rem' }}>
+              {report.records.map((r, i) => {
+                const pct = Math.max(4, Math.round((r.timeMs / maxTimeMs) * 100));
+                const label = r.action === 'answered'
+                  ? (r.isCorrect === null ? 'Solved' : (r.isCorrect ? 'Correct' : 'Missed'))
+                  : r.action;
+                return (
+                  <div key={r.recordId} className="stack-1">
+                    <div className="row-between xs">
+                      <span style={{ maxWidth: '72%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        #{i + 1} <MathText text={r.questionText} />
+                      </span>
+                      <span className="mono muted">{formatDuration(r.timeMs)} • {label}</span>
+                    </div>
+                    <div className="pi-progress-track" style={{ height: '6px' }}>
+                      <div className="pi-progress-fill" style={{ width: `${pct}%`, opacity: r.isCorrect === false ? 0.45 : 1 }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {tagStats.length > 0 && (
+            <div className="pi-card stack-3">
+              <strong>Performance by Tag</strong>
+              <div className="pi-grid pi-grid-3">
+                {tagStats.map(ts => (
+                  <div key={ts.tag} style={{ padding: '0.85rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', background: 'var(--bg-canvas)' }}>
+                    <div className="row-between">
+                      <span className="small" style={{ fontWeight: 600 }}>#{ts.tag}</span>
+                      <span className="small" style={{ fontWeight: 700 }}>
+                        {ts.graded > 0 ? `${Math.round((ts.correct / ts.graded) * 100)}%` : `${ts.total} Qs`}
+                      </span>
+                    </div>
+                    <div className="xs muted" style={{ marginTop: '0.25rem' }}>
+                      Avg {formatDuration(ts.timeMs / ts.total)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="pi-card stack-3" style={{ overflowX: 'auto' }}>
+            <strong>Detailed Log</strong>
+            <table className="pi-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Question</th>
+                  <th>Type</th>
+                  <th>Result</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.records.map((r, i) => (
+                  <tr key={r.recordId}>
+                    <td className="muted">{i + 1}</td>
+                    <td style={{ maxWidth: '340px' }}><MathText text={r.questionText} /></td>
+                    <td className="muted">{r.type === 'mcq' ? 'MCQ' : 'Notebook'}</td>
+                    <td>
+                      {r.action === 'answered' ? (
+                        r.isCorrect === null ? (
+                          <span className="pi-chip">Solved</span>
+                        ) : (
+                          <span className="pi-chip" style={r.isCorrect ? { background: 'var(--status-ok-bg)', color: 'var(--status-ok-text)', borderColor: 'var(--status-ok-border)' } : { background: 'var(--status-bad-bg)', color: 'var(--status-bad-text)', borderColor: 'var(--status-bad-border)' }}>
+                            {r.isCorrect ? 'Correct' : 'Missed'}
+                          </span>
+                        )
+                      ) : <span className="pi-chip">{r.action}</span>}
+                    </td>
+                    <td className="mono muted">{formatDuration(r.timeMs)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== 5. IMPORT JSON & AI BUILDER ====================
+    function ImportAndAIView({ aiSettings, onAddBooks, onOpenSettings }) {
+      const [tab, setTab] = useState('json');
+      const [jsonText, setJsonText] = useState('');
+      const [jsonError, setJsonError] = useState('');
+
+      const [bookTitleHint, setBookTitleHint] = useState('');
+      const [questionCountHint, setQuestionCountHint] = useState(10);
+      const [questionStyle, setQuestionStyle] = useState('mixed');
+      const [extraInstructions, setExtraInstructions] = useState('');
+      const [sourceText, setSourceText] = useState('');
+      const [selectedFiles, setSelectedFiles] = useState([]);
+      const [renderPdfAsImages, setRenderPdfAsImages] = useState(false);
+      const [isGenerating, setIsGenerating] = useState(false);
+      const [aiLog, setAiLog] = useState('');
+      const [aiError, setAiError] = useState('');
+
+      const activeProviderId = aiSettings.activeProvider;
+      const activeCfg = aiSettings.configs[activeProviderId] || {};
+      const providerMeta = AI_PROVIDERS[activeProviderId];
+
+      const handleImportJSON = () => {
+        setJsonError('');
+        try {
+          const detected = parseSmartJSON(jsonText);
+          if (!detected.length) {
+            setJsonError('No valid questions detected in JSON.');
+            return;
+          }
+          onAddBooks(detected);
+        } catch (err) {
+          setJsonError(`Invalid JSON: ${err.message}`);
+        }
+      };
+
+      const handleGenerateBook = async () => {
+        setAiError('');
+        setAiLog('Preparing source content...');
+        setIsGenerating(true);
+
+        try {
+          const { compiledText, mediaParts } = await compileFilesForAI(selectedFiles, sourceText, activeProviderId, renderPdfAsImages, setAiLog);
+          if (!compiledText && mediaParts.length === 0) {
+            throw new Error('Upload a PDF/image/media file or paste notes first.');
+          }
+
+          let styleRule = 'Mix Multiple Choice ("mcq") and Notebook ("notebook") questions wherever each fits best.';
+          if (questionStyle === 'mcq') styleRule = 'Generate ONLY Multiple Choice questions ("type": "mcq") with 4 options.';
+          if (questionStyle === 'notebook') styleRule = 'Generate ONLY Notebook questions ("type": "notebook", "options": [], "correctIndex": null) with worked solutions in "correctAnswer".';
+          if (questionStyle === 'notebook_no_ans') styleRule = 'Generate ONLY pure self-solved Notebook prompts ("type": "notebook", "options": [], "correctIndex": null, "correctAnswer": "", "explanation": "") with NO answers given.';
+
+          setAiLog(`Generating with ${providerMeta.name} (${activeCfg.model || providerMeta.defaultModel})...`);
+
+          const prompt = `Analyze the provided material and create a Question Book with auto-tags.
+${bookTitleHint ? `Preferred Title: "${bookTitleHint}"` : ''}
+Target ~${questionCountHint} questions (or extract all questions if the input is already a worksheet/test).
+${styleRule}
+${extraInstructions ? `Extra instructions: ${extraInstructions}` : ''}
+
+Return STRICTLY valid JSON (double-escape all LaTeX backslashes as \\\\):
+{
+  "title": "Book Title",
+  "description": "1-sentence description",
+  "tags": ["Subject", "Topic"],
+  "questions": [
+    {
+      "type": "mcq" or "notebook",
+      "question": "Clear question text",
+      "options": [],
+      "correctIndex": null,
+      "correctAnswer": "",
+      "explanation": "",
+      "tags": ["Subtopic"],
+      "difficulty": "easy" | "medium" | "hard"
+    }
+  ]
+}
+
+SOURCE:
+${compiledText.slice(0, 60000)}`;
+
+          const raw = await callAIModel({
+            providerId: activeProviderId,
+            apiKey: cfgKey(activeCfg),
+            model: activeCfg.model || providerMeta.defaultModel,
+            baseUrl: activeCfg.baseUrl,
+            prompt,
+            mediaParts
+          });
+
+          const parsed = extractJSONFromAIResponse(raw);
+          const created = parseSmartJSON(JSON.stringify(parsed), bookTitleHint || 'AI Question Book');
+          if (!created.length) throw new Error('No valid questions detected in AI response.');
+          onAddBooks(created);
+        } catch (err) {
+          setAiError(err.message);
+        } finally {
+          setIsGenerating(false);
+          setAiLog('');
+        }
+      };
+
+      const cfgKey = (c) => c?.apiKey || '';
+
+      return (
+        <div className="stack-5" style={{ maxWidth: '780px', marginInline: 'auto' }}>
+          <div className="row-between">
+            <div>
+              <span className="pi-eyebrow">Builder</span>
+              <h1 className="pi-title" style={{ marginTop: '0.2rem' }}>Import JSON or Build with AI</h1>
+            </div>
+            <div className="pi-segmented pi-segmented--subtle">
+              <button onClick={() => setTab('json')} className={`pi-segmented__item ${tab === 'json' ? 'is-active' : ''}`}>Smart JSON</button>
+              <button onClick={() => setTab('ai')} className={`pi-segmented__item ${tab === 'ai' ? 'is-active' : ''}`}>AI Builder</button>
+            </div>
+          </div>
+
+          {tab === 'json' ? (
+            <div className="pi-card stack-4">
+              <div className="row-between">
+                <div>
+                  <strong>Auto-Detect JSON (LaTeX-Safe)</strong>
+                  <p className="xs muted" style={{ margin: '0.2rem 0 0' }}>Automatically fixes unescaped LaTeX backslashes (\frac, \log, \sin) and wrapper lines.</p>
+                </div>
+                <label className="pi-btn pi-btn--secondary" style={{ cursor: 'pointer' }}>
+                  <Icon name="upload" size={14} /> Choose .json / .txt
+                  <input type="file" accept=".json,.txt,application/json" onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (f) { setJsonText(await f.text()); setJsonError(''); }
+                  }} style={{ display: 'none' }} />
+                </label>
+              </div>
+              <textarea
+                rows={11}
+                className="pi-textarea mono"
+                placeholder='Paste JSON here (even with single-backslash LaTeX like \frac{1}{x})...'
+                value={jsonText}
+                onChange={(e) => setJsonText(e.target.value)}
+              />
+              {jsonError && <div className="small" style={{ color: 'var(--status-bad-text)' }}>{jsonError}</div>}
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button disabled={!jsonText.trim()} onClick={handleImportJSON} className="pi-btn pi-btn--primary">
+                  Import Question Book
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="pi-card stack-4">
+              <div className="row-between" style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
+                <div className="xs">
+                  <span className="muted">Provider: </span>
+                  <strong>{providerMeta.name}</strong>
+                  <span className="muted"> • </span>
+                  <span className="mono">{activeCfg.model || providerMeta.defaultModel}</span>
+                  {!activeCfg.apiKey && activeProviderId !== 'custom' && (
+                    <span style={{ color: 'var(--status-bad-text)', marginLeft: '0.5rem', fontWeight: 600 }}>(API key needed)</span>
+                  )}
+                </div>
+                <button onClick={onOpenSettings} className="pi-btn pi-btn--ghost" style={{ fontSize: 'var(--text-xs)' }}>
+                  Configure AI Key
+                </button>
+              </div>
+
+              <div className="pi-notebook-prompt stack-3" style={{ textAlign: 'center', padding: '1.75rem 1rem' }}>
+                <div style={{ fontWeight: 600 }}>Upload PDF, Images, Audio, Video, or Text</div>
+                <p className="xs muted" style={{ margin: 0 }}>PDFs, screenshots, lecture audio/video (Gemini), or notes.</p>
+                <div>
+                  <label className="pi-btn pi-btn--secondary" style={{ cursor: 'pointer' }}>
+                    <Icon name="upload" size={14} /> Select Files
+                    <input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.json,audio/*,video/*" onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))} style={{ display: 'none' }} />
+                  </label>
+                </div>
+                {selectedFiles.length > 0 && (
+                  <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap', gap: '0.4rem' }}>
+                    {selectedFiles.map((f, i) => <span key={i} className="pi-chip">{f.name}</span>)}
+                  </div>
+                )}
+                <label className="row xs muted" style={{ justifyContent: 'center', cursor: 'pointer', gap: '0.4rem' }}>
+                  <input type="checkbox" checked={renderPdfAsImages} onChange={(e) => setRenderPdfAsImages(e.target.checked)} />
+                  Render PDF pages as images (for scanned PDFs on OpenRouter/Vision models)
+                </label>
+              </div>
+
+              <textarea
+                rows={4}
+                className="pi-textarea"
+                placeholder="Or paste notes, textbook excerpts, or raw questions here..."
+                value={sourceText}
+                onChange={(e) => setSourceText(e.target.value)}
+              />
+
+              <div className="pi-grid pi-grid-3">
+                <div>
+                  <label className="xs muted" style={{ display: 'block', marginBottom: '0.3rem' }}>Question Style</label>
+                  <select className="pi-select" value={questionStyle} onChange={(e) => setQuestionStyle(e.target.value)}>
+                    <option value="mixed">Mixed (MCQ + Notebook)</option>
+                    <option value="notebook_no_ans">Notebook Prompts Only (No Answers)</option>
+                    <option value="notebook">Notebook + Solutions</option>
+                    <option value="mcq">MCQ Only</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="xs muted" style={{ display: 'block', marginBottom: '0.3rem' }}>Target Count</label>
+                  <input type="number" min={1} max={100} className="pi-input" value={questionCountHint} onChange={(e) => setQuestionCountHint(Number(e.target.value) || 10)} />
+                </div>
+                <div>
+                  <label className="xs muted" style={{ display: 'block', marginBottom: '0.3rem' }}>Book Title (optional)</label>
+                  <input className="pi-input" placeholder="Auto-detected" value={bookTitleHint} onChange={(e) => setBookTitleHint(e.target.value)} />
+                </div>
+              </div>
+
+              <input
+                className="pi-input"
+                placeholder="Extra AI instructions (optional)"
+                value={extraInstructions}
+                onChange={(e) => setExtraInstructions(e.target.value)}
+              />
+
+              {aiLog && <div className="small muted">{aiLog}</div>}
+              {aiError && <div className="small" style={{ color: 'var(--status-bad-text)' }}>{aiError}</div>}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button disabled={isGenerating} onClick={handleGenerateBook} className="pi-btn pi-btn--primary">
+                  <Icon name="sparkles" size={15} /> {isGenerating ? 'Generating...' : 'Generate & Auto-Tag Book'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==================== 6. AI SETTINGS ====================
+    function AISettingsView({ aiSettings, setAiSettings, showToast, theme }) {
+      const activeId = aiSettings.activeProvider;
+      const meta = AI_PROVIDERS[activeId];
+      const cfg = aiSettings.configs[activeId] || { apiKey: '', model: meta.defaultModel, baseUrl: meta.baseUrl };
+      const [testStatus, setTestStatus] = useState('');
+
+      const updateConfig = (patch) => {
+        setAiSettings(prev => ({
+          ...prev,
+          configs: { ...prev.configs, [activeId]: { ...cfg, ...patch } }
+        }));
+      };
+
+      const testConnection = async () => {
+        setTestStatus('Testing...');
+        try {
+          const res = await callAIModel({
+            providerId: activeId,
+            apiKey: cfg.apiKey,
+            model: cfg.model || meta.defaultModel,
+            baseUrl: cfg.baseUrl,
+            prompt: 'Reply with JSON: {"ok": true}'
+          });
+          setTestStatus(`Connected! (${res.slice(0, 60)})`);
+          showToast('AI connection verified');
+        } catch (err) {
+          setTestStatus(`Error: ${err.message}`);
+        }
+      };
+
+      return (
+        <div className="stack-5" style={{ maxWidth: '820px', marginInline: 'auto' }}>
+          <div>
+            <span className="pi-eyebrow">Integrations</span>
+            <h1 className="pi-title" style={{ marginTop: '0.2rem' }}>AI Providers & Free Keys</h1>
+            <p className="small muted" style={{ marginTop: '0.35rem' }}>Keys stay strictly in your browser’s local storage.</p>
+          </div>
+
+          <img
+            className="pi-settings-banner"
+            src={theme === 'dark' ? './settings-banner-dark.svg' : './settings-banner.svg'}
+            alt="QuestionBook illustrated settings banner"
+          />
+
+          <div className="pi-grid pi-grid-2" style={{ gridTemplateColumns: 'minmax(220px, 1fr) 2fr' }}>
+            <div className="stack-2">
+              {Object.values(AI_PROVIDERS).map(p => (
+                <button
+                  key={p.id}
+                  onClick={() => { setAiSettings(prev => ({ ...prev, activeProvider: p.id })); setTestStatus(''); }}
+                  className="pi-card"
+                  style={{
+                    padding: '0.85rem 1rem',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    borderColor: activeId === p.id ? 'var(--text-primary)' : 'var(--border-subtle)',
+                    background: activeId === p.id ? 'var(--bg-surface-subtle)' : 'var(--bg-surface)'
+                  }}
+                >
+                  <div className="small" style={{ fontWeight: 600 }}>{p.name}</div>
+                  <div className="xs muted">{aiSettings.configs[p.id]?.apiKey ? 'Key saved' : 'Not configured'}</div>
+                </button>
+              ))}
+            </div>
+
+            <div className="pi-card stack-4">
+              <div>
+                <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: '1.25rem' }}>{meta.name}</h3>
+                <p className="xs muted" style={{ marginTop: '0.3rem' }}>{meta.notes}</p>
+              </div>
+
+              <div>
+                <label className="xs muted" style={{ display: 'block', marginBottom: '0.3rem' }}>API Key</label>
+                <input
+                  type="password"
+                  className="pi-input"
+                  placeholder="Paste API key..."
+                  value={cfg.apiKey || ''}
+                  onChange={(e) => updateConfig({ apiKey: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label className="xs muted" style={{ display: 'block', marginBottom: '0.3rem' }}>Model ID (type any model or click preset)</label>
+                <input
+                  className="pi-input mono"
+                  value={cfg.model || ''}
+                  placeholder={meta.defaultModel}
+                  onChange={(e) => updateConfig({ model: e.target.value })}
+                />
+                <div className="row" style={{ flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.5rem' }}>
+                  {meta.models.map(m => (
+                    <button key={m} onClick={() => updateConfig({ model: m })} className="pi-chip pi-chip--clickable mono">
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {activeId !== 'gemini' && (
+                <div>
+                  <label className="xs muted" style={{ display: 'block', marginBottom: '0.3rem' }}>Base URL</label>
+                  <input className="pi-input mono" value={cfg.baseUrl || meta.baseUrl} onChange={(e) => updateConfig({ baseUrl: e.target.value })} />
+                </div>
+              )}
+
+              <div className="row-between" style={{ paddingTop: '0.25rem' }}>
+                <button onClick={testConnection} className="pi-btn pi-btn--primary">Test Connection</button>
+                <span className="xs muted">{testStatus}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pi-settings-credit">
+            <span>Credits: @panth technologies</span>
+            <a href="https://github.com/panthomg" target="_blank" rel="noopener noreferrer">panthomg on GitHub</a>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== 7. ANALYTICS HISTORY ====================
+    function AnalyticsHistoryView({ history, onClearHistory, onSelectReport }) {
+      const totalQ = history.reduce((a, s) => a + (s.answeredCount || 0), 0);
+      const totalOk = history.reduce((a, s) => a + (s.correctCount || 0), 0);
+      const totalMs = history.reduce((a, s) => a + (s.totalTimeMs || 0), 0);
+
+      return (
+        <div className="stack-5" style={{ maxWidth: '880px', marginInline: 'auto' }}>
+          <div className="row-between">
+            <div>
+              <span className="pi-eyebrow">History</span>
+              <h1 className="pi-title" style={{ marginTop: '0.2rem' }}>Practice Analytics</h1>
+            </div>
+            {history.length > 0 && (
+              <button onClick={onClearHistory} className="pi-btn pi-btn--secondary">Clear History</button>
+            )}
+          </div>
+
+          <div className="pi-grid pi-grid-3">
+            <div className="pi-card">
+              <div className="xs muted">Sessions</div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 600 }}>{history.length}</div>
+            </div>
+            <div className="pi-card">
+              <div className="xs muted">Graded Accuracy</div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 600 }}>{totalQ ? Math.round((totalOk / totalQ) * 100) : 0}%</div>
+              <div className="xs muted">{totalOk} / {totalQ} correct</div>
+            </div>
+            <div className="pi-card">
+              <div className="xs muted">Total Time Practiced</div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 600 }}>{formatDuration(totalMs)}</div>
+            </div>
+          </div>
+
+          {history.length === 0 ? (
+            <div className="pi-card" style={{ textAlign: 'center', padding: '3rem' }}>
+              <span className="muted small">Complete a session to see per-question speed and accuracy logs here.</span>
+            </div>
+          ) : (
+            <div className="stack-3">
+              {history.map(item => {
+                const acc = item.answeredCount ? Math.round((item.correctCount / item.answeredCount) * 100) : null;
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => onSelectReport(item)}
+                    className="pi-card pi-card--interactive row-between"
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <div>
+                      <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem' }}>{item.bookTitle}</strong>
+                      <div className="xs muted" style={{ marginTop: '0.2rem' }}>
+                        {new Date(item.completedAt).toLocaleString()} • {item.mode}
+                      </div>
+                    </div>
+                    <div className="row" style={{ gap: '1.25rem' }}>
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontWeight: 700 }}>{acc !== null ? `${acc}%` : `${item.practicedCount || item.records?.length || 0} Qs`}</div>
+                        <div className="xs muted">{acc !== null ? `${item.correctCount}/${item.answeredCount}` : 'Solved'}</div>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <div className="mono" style={{ fontWeight: 600 }}>{formatDuration(item.totalTimeMs)}</div>
+                        <div className="xs muted">View →</div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
