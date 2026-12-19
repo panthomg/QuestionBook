@@ -56,3 +56,13 @@ No Node.js, bundler, or installation is required.
 2. Open `index.html` directly in any modern browser (Chrome, Edge, Firefox, Safari) — or serve it locally:
    ```bash
    python3 -m http.server 8000
+
+
+<img width="1915" height="1030" alt="image" src="https://github.com/user-attachments/assets/cdbccdf4-189e-4255-a56a-3fd36d1da60f" />
+<img width="1917" height="1022" alt="image" src="https://github.com/user-attachments/assets/56b6bb7e-78f3-4b6e-93d3-d23dee75fc2a" />
+<img width="1917" height="1025" alt="image" src="https://github.com/user-attachments/assets/09ef8592-779b-4d50-8a66-ae7229ad4ac8" />
+<img width="1910" height="1022" alt="image" src="https://github.com/user-attachments/assets/61fdef58-6112-49a9-bd4d-d981d6955524" />
+<img width="1910" height="1022" alt="image" src="https://github.com/user-attachments/assets/112d1bd2-7a29-4031-b175-f3e59a1a1686" />
+
+
+
