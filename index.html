@@ -516,6 +516,13 @@
       transform: translateY(-2px);
       box-shadow: var(--shadow-float);
     }
+    .pi-resume-banner {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      box-shadow: var(--shadow-card);
+    }
 
     .pi-btn {
       appearance: none;
@@ -793,6 +800,7 @@
         tag: <><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></>,
         eyeOff: <><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></>,
         eye: <><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></>,
+        clock: <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
       };
       return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={s}>
@@ -820,7 +828,6 @@
 
       if (!window.katex) return <span>{str}</span>;
 
-      // 1. Explicit $...$ or $$...$$ or \(...\) or \[...\]
       if (/(\$\$[\s\S]+?\$\$|\$[^$]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/.test(str)) {
         const parts = str.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/g);
         return (
@@ -842,11 +849,9 @@
         );
       }
 
-      // 2. Bare LaTeX detection (e.g. \frac{...}{...}, \int_{0}^{1}, \sin x, \log|...|)
       const hasLatex = /\\[a-zA-Z]+/.test(str) || /[a-zA-Z0-9)\]]\^\{?[-a-zA-Z0-9/]+\}?/.test(str);
       if (!hasLatex) return <span>{str}</span>;
 
-      // Check if string has natural English prose words
       const prosePattern = /\b(Exercise|Integrate|Evaluate|with|respect|to|equals|equal|using|substitution|Factor|out|Let|Rewrite|Apply|Split|Complete|the|square|denominator|numerator|derivative|divided|by|from|and|where|for|Put|Pair|Add|subtract|Expand|Express|Perform|Divide|Multiply|Take|Use|Write|Then|If|then|is|are|in|on|of|into|both|sides|first|twice|formula|identities|identity|theorem|rule|order|power|standard|given|Find|Show|Prove|Sketch|State|between)\b/i;
 
       if (!prosePattern.test(str)) {
@@ -854,13 +859,11 @@
         if (html) return <span dangerouslySetInnerHTML={{ __html: html }} />;
       }
 
-      // Mixed prose + bare LaTeX: tokenize cleanly while respecting balanced braces
       const tokens = [];
       let i = 0;
       const stopWords = /^(with|respect|to|equals|is|equal|using|substitution|and|where|from|for|then|if|on|of|by|in|into|first|twice|to|the|Put|Let|Use|Factor|Rewrite|Apply|Split|Complete|Express|Perform|Divide|Multiply|Take|Write|Integrate|Evaluate|Exercise)\b/i;
 
       while (i < str.length) {
-        // Check if current position starts a math segment: backslash cmd or math expression near ^ / _ / =
         const rest = str.slice(i);
         const startsWithCmd = /^\\[a-zA-Z]+/.test(rest);
         const startsWithMathToken = /^([(\[]?\\?[a-zA-Z0-9]+[\^_]|(\d+|[a-zA-Z])\s*=\s*)/.test(rest);
@@ -874,15 +877,12 @@
             else if (ch === '}' || ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
 
             if (depth === 0) {
-              // Stop before sentence punctuation followed by space/end
               if ((ch === '.' || ch === ',' || ch === ';') && (i + 1 === str.length || str[i + 1] === ' ')) {
                 break;
               }
-              // Stop before English prose word
               if (ch === ' ') {
                 const afterSpace = str.slice(i + 1);
                 if (stopWords.test(afterSpace)) break;
-                // Stop if next token is an ordinary >=3 letter non-math English word
                 const wordMatch = afterSpace.match(/^([A-Za-z]{3,})\b/);
                 if (wordMatch && !/^(sin|cos|tan|sec|csc|cot|log|lim|max|min|mod|exp|dx|dt|dy|du)$/.test(wordMatch[1])) {
                   break;
@@ -938,6 +938,17 @@
       return `${m.toString().padStart(2, '0')}:${r.toString().padStart(2, '0')}`;
     };
 
+    const formatRelativeTime = (ts) => {
+      if (!ts) return '';
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return 'just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      return new Date(ts).toLocaleDateString();
+    };
+
     const shuffleArray = (arr) => {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -949,7 +960,6 @@
 
     function repairLatexJSON(rawInput) {
       let str = rawInput.trim();
-      // Strip markdown code fences or --- START OF FILE ... --- wrappers
       const fenceMatch = str.match(/```(?:json)?\s*([\s\S]*?)```/i);
       if (fenceMatch) str = fenceMatch[1].trim();
       const firstBrace = str.search(/[\{\[]/);
@@ -968,7 +978,6 @@
           continue;
         }
 
-        // Inside JSON string literal
         if (ch === '"') {
           out += ch;
           inString = false;
@@ -983,20 +992,17 @@
           const next = str[i + 1];
           if (next === undefined) { out += '\\\\'; continue; }
 
-          // Already escaped backslash, quote, or slash
           if (next === '\\' || next === '"' || next === '/') {
             out += '\\' + next;
             i++;
             continue;
           }
-          // Valid unicode escape \uXXXX
           if (next === 'u' && /^[0-9a-fA-F]{4}/.test(str.slice(i + 2, i + 6))) {
             out += str.slice(i, i + 6);
             i += 5;
             continue;
           }
 
-          // Detect LaTeX commands starting with b, f, n, r, t (e.g. \frac, \tan, \theta, \right, \beta, \neq)
           const ahead = str.slice(i + 1);
           const isLatexEscape =
             /^f(rac|orall|lat)/.test(ahead) ||
@@ -1019,7 +1025,6 @@
         out += ch;
       }
 
-      // Remove trailing commas before } or ]
       out = out.replace(/,\s*([\}\]])/g, '$1');
       return out;
     }
@@ -1421,13 +1426,24 @@
       if (!dialog) return null;
       return (
         <div className="pi-modal-backdrop" onClick={onClose}>
-          <div className="pi-modal stack-4" style={{ maxWidth: '420px' }} onClick={e => e.stopPropagation()}>
+          <div className="pi-modal stack-4" style={{ maxWidth: '450px' }} onClick={e => e.stopPropagation()}>
             <div className="stack-1">
               <h3 className="pi-title" style={{ fontSize: '1.25rem' }}>{dialog.title}</h3>
               <p className="small muted" style={{ margin: 0 }}>{dialog.message}</p>
             </div>
-            <div className="row" style={{ justifyContent: 'flex-end', gap: '0.5rem' }}>
-              <button onClick={onClose} className="pi-btn pi-btn--secondary">Cancel</button>
+            <div className="row" style={{ justifyContent: 'flex-end', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button onClick={onClose} className="pi-btn pi-btn--secondary">
+                {dialog.cancelLabel || 'Cancel'}
+              </button>
+              {dialog.secondaryLabel && dialog.onSecondary && (
+                <button
+                  onClick={() => { dialog.onSecondary(); onClose(); }}
+                  className="pi-btn pi-btn--secondary"
+                  style={dialog.secondaryDanger ? { color: 'var(--status-bad-text)', borderColor: 'var(--status-bad-border)' } : {}}
+                >
+                  {dialog.secondaryLabel}
+                </button>
+              )}
               <button
                 onClick={() => { dialog.onConfirm(); onClose(); }}
                 className="pi-btn pi-btn--primary"
@@ -1436,6 +1452,76 @@
                 {dialog.confirmLabel || 'Confirm'}
               </button>
             </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== SAVED SESSIONS STRIP ====================
+    function SavedSessionsStrip({ sessions, onResume, onDiscard, title = 'Continue Studying' }) {
+      if (!sessions || sessions.length === 0) return null;
+      return (
+        <div className="pi-resume-banner stack-3">
+          <div className="row-between">
+            <span className="pi-eyebrow"><Icon name="clock" size={13} /> {title} ({sessions.length})</span>
+            <span className="xs muted">Saved automatically — resume anytime</span>
+          </div>
+          <div className="stack-2">
+            {sessions.map(s => {
+              const p = s.progress || {};
+              const cfg = s.sessionConfig || {};
+              const total = p.queue?.length || cfg.initialQueue?.length || 0;
+              const idx = Math.min((p.currentIdx || 0) + 1, Math.max(1, total));
+              const answeredCount = (p.records || []).filter(r => r.action === 'answered').length;
+              const statusText = p.phase === 'review'
+                ? `Review ${idx} of ${total}`
+                : cfg.mode === 'infinite'
+                  ? `Infinite • ${answeredCount} done`
+                  : `Question ${idx} of ${total}`;
+
+              return (
+                <div
+                  key={s.id}
+                  className="row-between"
+                  style={{
+                    padding: '0.7rem 0.9rem',
+                    borderRadius: 'var(--radius-md)',
+                    backgroundColor: 'var(--bg-canvas)',
+                    border: '1px solid var(--border-subtle)'
+                  }}
+                >
+                  <div className="stack-1" style={{ minWidth: 0 }}>
+                    <div className="row" style={{ gap: '0.45rem', flexWrap: 'wrap' }}>
+                      <strong className="small" style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem' }}>{s.bookTitle}</strong>
+                      <span className="pi-chip">{statusText}</span>
+                      {(p.markedIds || []).length > 0 && (
+                        <span className="pi-chip">{p.markedIds.length} marked</span>
+                      )}
+                    </div>
+                    <div className="xs muted">
+                      Elapsed {formatDuration(p.sessionElapsedMs || 0)} • Updated {formatRelativeTime(s.updatedAt)}
+                    </div>
+                  </div>
+                  <div className="row" style={{ gap: '0.4rem' }}>
+                    <button
+                      onClick={() => onResume(s)}
+                      className="pi-btn pi-btn--primary"
+                      style={{ padding: '0.45rem 0.95rem', fontSize: 'var(--text-xs)' }}
+                    >
+                      <Icon name="play" size={12} /> Resume
+                    </button>
+                    <button
+                      title="Discard saved session"
+                      onClick={() => onDiscard(s)}
+                      className="pi-icon-btn pi-icon-btn--soft"
+                      style={{ width: '2rem', height: '2rem' }}
+                    >
+                      <Icon name="trash" size={13} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       );
@@ -1489,6 +1575,14 @@
         } catch { return []; }
       });
 
+      const [savedSessions, setSavedSessions] = useState(() => {
+        try {
+          const saved = localStorage.getItem('qb_saved_sessions_v1');
+          const parsed = saved ? JSON.parse(saved) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch { return []; }
+      });
+
       const [aiSettings, setAiSettings] = useState(() => {
         try {
           const saved = localStorage.getItem('qb_ai_v1');
@@ -1508,6 +1602,7 @@
 
       useEffect(() => { try { localStorage.setItem('qb_books_v2', JSON.stringify(books)); } catch {} }, [books]);
       useEffect(() => { try { localStorage.setItem('qb_history_v1', JSON.stringify(history)); } catch {} }, [history]);
+      useEffect(() => { try { localStorage.setItem('qb_saved_sessions_v1', JSON.stringify(savedSessions)); } catch {} }, [savedSessions]);
       useEffect(() => { try { localStorage.setItem('qb_ai_v1', JSON.stringify(aiSettings)); } catch {} }, [aiSettings]);
 
       const [view, setView] = useState('library');
@@ -1525,6 +1620,53 @@
       };
       const selectedBook = useMemo(() => books.find(b => b.id === selectedBookId) || books[0] || null, [books, selectedBookId]);
       const toggleTheme = () => setTheme(t => t === 'light' ? 'dark' : 'light');
+
+      const upsertSavedSession = (sessionConfig, progress) => {
+        if (!sessionConfig?.sessionId) return;
+        const { resumeProgress, ...cleanConfig } = sessionConfig;
+        const entry = {
+          id: cleanConfig.sessionId,
+          bookId: cleanConfig.bookId,
+          bookTitle: cleanConfig.bookTitle,
+          sessionConfig: cleanConfig,
+          progress,
+          updatedAt: Date.now()
+        };
+        setSavedSessions(prev => {
+          const filtered = prev.filter(s => s.id !== entry.id);
+          return [entry, ...filtered].slice(0, 20);
+        });
+      };
+
+      const removeSavedSession = (sessionId) => {
+        if (!sessionId) return;
+        setSavedSessions(prev => prev.filter(s => s.id !== sessionId));
+      };
+
+      const resumeSavedSession = (saved) => {
+        if (!saved?.sessionConfig) return;
+        setActiveSession({
+          ...saved.sessionConfig,
+          resumeProgress: saved.progress || null
+        });
+        setView('practice');
+        showToast(`Resumed "${saved.bookTitle}"`);
+      };
+
+      const promptDiscardSession = (saved) => {
+        setConfirmDialog({
+          title: 'Discard Saved Session?',
+          message: `Your in-progress session for "${saved.bookTitle}" will be removed.`,
+          confirmLabel: 'Discard',
+          danger: true,
+          onConfirm: () => {
+            removeSavedSession(saved.id);
+            showToast('Saved session discarded');
+          }
+        });
+      };
+
+      const mostRecentSession = savedSessions[0] || null;
 
       return (
         <div>
@@ -1545,13 +1687,26 @@
               onToggleHideTags={() => setHideTags(h => !h)}
               showToast={showToast}
               onAskConfirm={setConfirmDialog}
+              onSaveProgress={(progress) => upsertSavedSession(activeSession, progress)}
+              onSaveAndExit={(progress) => {
+                upsertSavedSession(activeSession, progress);
+                setActiveSession(null);
+                setView('library');
+                showToast('Session saved — resume anytime');
+              }}
               onComplete={(report) => {
+                removeSavedSession(report.id);
                 setLastReport(report);
                 setHistory(prev => [report, ...prev].slice(0, 50));
                 setActiveSession(null);
                 setView('summary');
               }}
-              onAbort={() => { setActiveSession(null); setView('setup'); }}
+              onAbort={() => {
+                removeSavedSession(activeSession.sessionId);
+                setActiveSession(null);
+                setView('setup');
+                showToast('Session discarded');
+              }}
             />
           ) : (
             <>
@@ -1582,6 +1737,16 @@
                 </div>
 
                 <div className="row" style={{ gap: '0.45rem' }}>
+                  {mostRecentSession && (
+                    <button
+                      onClick={() => resumeSavedSession(mostRecentSession)}
+                      className="pi-btn pi-btn--primary"
+                      style={{ padding: '0.42rem 0.9rem', fontSize: 'var(--text-xs)' }}
+                      title={`Resume "${mostRecentSession.bookTitle}"`}
+                    >
+                      <Icon name="play" size={12} /> Resume
+                    </button>
+                  )}
                   <button
                     onClick={() => { setHideTags(h => !h); showToast(!hideTags ? 'Tags hidden' : 'Tags visible'); }}
                     className="pi-icon-btn pi-icon-btn--soft"
@@ -1613,6 +1778,10 @@
                     books={books}
                     setBooks={setBooks}
                     hideTags={hideTags}
+                    savedSessions={savedSessions}
+                    onResumeSession={resumeSavedSession}
+                    onDiscardSession={promptDiscardSession}
+                    onDeleteBookCleanup={(bookId) => setSavedSessions(prev => prev.filter(s => s.bookId !== bookId))}
                     onPractice={(bookId) => { setSelectedBookId(bookId); setView('setup'); }}
                     onGoImport={() => setView('ai_builder')}
                     editingBookId={editingBookId}
@@ -1630,6 +1799,9 @@
                     setSelectedBookId={setSelectedBookId}
                     hideTags={hideTags}
                     setHideTags={setHideTags}
+                    savedSessions={savedSessions}
+                    onResumeSession={resumeSavedSession}
+                    onDiscardSession={promptDiscardSession}
                     onLaunch={(sess) => { setActiveSession(sess); setView('practice'); }}
                     onGoLibrary={() => setView('library')}
                   />
@@ -1684,7 +1856,11 @@
     }
 
     // ==================== 1. LIBRARY VIEW ====================
-    function LibraryView({ books, setBooks, hideTags, onPractice, onGoImport, editingBookId, setEditingBookId, aiSettings, onAskConfirm, showToast }) {
+    function LibraryView({
+      books, setBooks, hideTags, savedSessions, onResumeSession, onDiscardSession,
+      onDeleteBookCleanup, onPractice, onGoImport, editingBookId, setEditingBookId,
+      aiSettings, onAskConfirm, showToast
+    }) {
       const [search, setSearch] = useState('');
       const [tagFilter, setTagFilter] = useState('ALL');
       const [taggingBookId, setTaggingBookId] = useState(null);
@@ -1693,7 +1869,7 @@
         const set = new Set();
         books.forEach(b => {
           (b.tags || []).forEach(t => set.add(t));
-          b.questions.forEach(q => (q.tags || []).forEach(t => set.add(t)));
+          (b.questions || []).forEach(q => (q.tags || []).forEach(t => set.add(t)));
         });
         return ['ALL', ...Array.from(set)];
       }, [books]);
@@ -1703,7 +1879,7 @@
           const matchesSearch = !search ||
             b.title.toLowerCase().includes(search.toLowerCase()) ||
             b.description?.toLowerCase().includes(search.toLowerCase());
-          const bookTags = new Set([...(b.tags || []), ...b.questions.flatMap(q => q.tags || [])]);
+          const bookTags = new Set([...(b.tags || []), ...(b.questions || []).flatMap(q => q.tags || [])]);
           return matchesSearch && (hideTags || tagFilter === 'ALL' || bookTags.has(tagFilter));
         });
       }, [books, search, tagFilter, hideTags]);
@@ -1807,6 +1983,13 @@ Questions: ${JSON.stringify(sample)}`
             </div>
           </div>
 
+          <SavedSessionsStrip
+            sessions={savedSessions}
+            onResume={onResumeSession}
+            onDiscard={onDiscardSession}
+            title="In-Progress Sessions"
+          />
+
           <div className="stack-3">
             <input
               className="pi-input"
@@ -1839,9 +2022,11 @@ Questions: ${JSON.stringify(sample)}`
           ) : (
             <div className="pi-grid pi-grid-3">
               {filteredBooks.map(book => {
-                const mcqCount = book.questions.filter(q => q.type === 'mcq').length;
-                const nbCount = book.questions.length - mcqCount;
-                const bookTags = [...new Set([...(book.tags || []), ...book.questions.flatMap(q => q.tags || [])])].slice(0, 5);
+                const questions = book.questions || [];
+                const mcqCount = questions.filter(q => q.type === 'mcq').length;
+                const nbCount = questions.length - mcqCount;
+                const bookTags = [...new Set([...(book.tags || []), ...questions.flatMap(q => q.tags || [])])].slice(0, 5);
+                const savedForBook = savedSessions.find(s => s.bookId === book.id);
                 return (
                   <div key={book.id} className="pi-card pi-card--interactive stack-4" style={{ justifyContent: 'space-between' }}>
                     <div className="stack-2">
@@ -1849,7 +2034,7 @@ Questions: ${JSON.stringify(sample)}`
                         <h3 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: '1.22rem', fontWeight: 600, lineHeight: 1.3 }}>
                           {book.title}
                         </h3>
-                        <span className="pi-chip" style={{ flexShrink: 0 }}>{book.questions.length} Qs</span>
+                        <span className="pi-chip" style={{ flexShrink: 0 }}>{questions.length} Qs</span>
                       </div>
                       <p className="muted small" style={{ margin: 0 }}>{book.description || 'No description'}</p>
                       <div className="xs muted">
@@ -1865,19 +2050,42 @@ Questions: ${JSON.stringify(sample)}`
                     </div>
 
                     <div className="row-between" style={{ paddingTop: '0.85rem', borderTop: '1px solid var(--border-subtle)' }}>
-                      <button
-                        disabled={book.questions.length === 0}
-                        onClick={() => onPractice(book.id)}
-                        className="pi-btn pi-btn--primary"
-                        style={{ padding: '0.5rem 1rem' }}
-                      >
-                        <Icon name="play" size={14} /> Practice
-                      </button>
+                      <div className="row" style={{ gap: '0.35rem' }}>
+                        {savedForBook ? (
+                          <>
+                            <button
+                              onClick={() => onResumeSession(savedForBook)}
+                              className="pi-btn pi-btn--primary"
+                              style={{ padding: '0.5rem 0.9rem' }}
+                              title="Continue saved session"
+                            >
+                              <Icon name="play" size={14} /> Resume
+                            </button>
+                            <button
+                              disabled={questions.length === 0}
+                              onClick={() => onPractice(book.id)}
+                              className="pi-btn pi-btn--secondary"
+                              style={{ padding: '0.5rem 0.75rem', fontSize: 'var(--text-xs)' }}
+                            >
+                              New
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            disabled={questions.length === 0}
+                            onClick={() => onPractice(book.id)}
+                            className="pi-btn pi-btn--primary"
+                            style={{ padding: '0.5rem 1rem' }}
+                          >
+                            <Icon name="play" size={14} /> Practice
+                          </button>
+                        )}
+                      </div>
 
                       <div className="row" style={{ gap: '0.35rem' }}>
                         <button
                           title="Auto-tag with AI"
-                          disabled={taggingBookId === book.id || book.questions.length === 0}
+                          disabled={taggingBookId === book.id || questions.length === 0}
                           onClick={() => autoTagBookWithAI(book)}
                           className="pi-icon-btn pi-icon-btn--soft"
                         >
@@ -1898,10 +2106,14 @@ Questions: ${JSON.stringify(sample)}`
                           title="Delete Book"
                           onClick={() => onAskConfirm({
                             title: 'Delete Question Book?',
-                            message: `"${book.title}" and its ${book.questions.length} questions will be deleted.`,
+                            message: `"${book.title}" and its ${questions.length} questions will be deleted.`,
                             confirmLabel: 'Delete',
                             danger: true,
-                            onConfirm: () => { setBooks(prev => prev.filter(b => b.id !== book.id)); showToast('Book deleted'); }
+                            onConfirm: () => {
+                              setBooks(prev => prev.filter(b => b.id !== book.id));
+                              onDeleteBookCleanup?.(book.id);
+                              showToast('Book deleted');
+                            }
                           })}
                           className="pi-icon-btn pi-icon-btn--soft"
                         >
@@ -2242,7 +2454,10 @@ ${compiledText.slice(0, 50000)}`;
     }
 
     // ==================== 2. CLEAN PRACTICE SETUP ====================
-    function PracticeSetupView({ books, selectedBookId, setSelectedBookId, hideTags, setHideTags, onLaunch, onGoLibrary }) {
+    function PracticeSetupView({
+      books, selectedBookId, setSelectedBookId, hideTags, setHideTags,
+      savedSessions, onResumeSession, onDiscardSession, onLaunch, onGoLibrary
+    }) {
       const [mode, setMode] = useState('complete');
       const [amount, setAmount] = useState(10);
       const [shuffle, setShuffle] = useState(true);
@@ -2257,13 +2472,14 @@ ${compiledText.slice(0, 50000)}`;
 
       const availableTags = useMemo(() => {
         if (!book) return [];
-        return [...new Set(book.questions.flatMap(q => q.tags || []))];
+        return [...new Set((book.questions || []).flatMap(q => q.tags || []))];
       }, [book]);
 
       const pool = useMemo(() => {
         if (!book) return [];
-        if (selectedTags.length === 0) return book.questions;
-        return book.questions.filter(q => (q.tags || []).some(t => selectedTags.includes(t)));
+        const qs = book.questions || [];
+        if (selectedTags.length === 0) return qs;
+        return qs.filter(q => (q.tags || []).some(t => selectedTags.includes(t)));
       }, [book, selectedTags]);
 
       const start = () => {
@@ -2314,6 +2530,13 @@ ${compiledText.slice(0, 50000)}`;
             <h1 className="pi-title" style={{ marginTop: '0.25rem' }}>Begin Practice</h1>
           </div>
 
+          <SavedSessionsStrip
+            sessions={savedSessions}
+            onResume={onResumeSession}
+            onDiscard={onDiscardSession}
+            title="Resume Saved Session"
+          />
+
           <div className="pi-card stack-5">
             <div className="stack-2">
               <label className="xs muted" style={{ fontWeight: 600 }}>QUESTION BOOK</label>
@@ -2322,7 +2545,7 @@ ${compiledText.slice(0, 50000)}`;
                 value={book.id}
                 onChange={(e) => { setSelectedBookId(e.target.value); setSelectedTags([]); }}
               >
-                {books.map(b => <option key={b.id} value={b.id}>{b.title} ({b.questions.length} questions)</option>)}
+                {books.map(b => <option key={b.id} value={b.id}>{b.title} ({(b.questions || []).length} questions)</option>)}
               </select>
             </div>
 
@@ -2466,24 +2689,79 @@ ${compiledText.slice(0, 50000)}`;
     }
 
     // ==================== 3. SIMPLIFIED PREMIUM PRACTICE RUNNER ====================
-    function PracticeRunner({ sessionConfig, theme, onToggleTheme, hideTags, onToggleHideTags, showToast, onAskConfirm, onComplete, onAbort }) {
-      const [queue, setQueue] = useState(sessionConfig.initialQueue);
-      const [currentIdx, setCurrentIdx] = useState(0);
-      const [phase, setPhase] = useState('main');
-      const [markedIds, setMarkedIds] = useState([]);
-      const [records, setRecords] = useState([]);
-      const [viewStates, setViewStates] = useState({});
+    function PracticeRunner({
+      sessionConfig, theme, onToggleTheme, hideTags, onToggleHideTags,
+      showToast, onAskConfirm, onSaveProgress, onSaveAndExit, onComplete, onAbort
+    }) {
+      const rp = sessionConfig.resumeProgress;
+      const initialQueue = rp?.queue?.length ? rp.queue : sessionConfig.initialQueue;
+      const initialIdx = Math.min(rp?.currentIdx ?? 0, Math.max(0, initialQueue.length - 1));
 
-      const [selectedOption, setSelectedOption] = useState(null);
-      const [revealed, setRevealed] = useState(false);
-      const [hideSolutions, setHideSolutions] = useState(Boolean(sessionConfig.hideSolutions));
+      const [queue, setQueue] = useState(initialQueue);
+      const [currentIdx, setCurrentIdx] = useState(initialIdx);
+      const [phase, setPhase] = useState(rp?.phase || 'main');
+      const [markedIds, setMarkedIds] = useState(rp?.markedIds || []);
+      const [records, setRecords] = useState(rp?.records || []);
+      const [viewStates, setViewStates] = useState(rp?.viewStates || {});
+
+      const [selectedOption, setSelectedOption] = useState(rp?.selectedOption ?? null);
+      const [revealed, setRevealed] = useState(Boolean(rp?.revealed));
+      const [hideSolutions, setHideSolutions] = useState(
+        rp?.hideSolutions !== undefined ? Boolean(rp.hideSolutions) : Boolean(sessionConfig.hideSolutions)
+      );
       const [isPaused, setIsPaused] = useState(false);
 
-      const [sessionElapsedMs, setSessionElapsedMs] = useState(0);
-      const [questionElapsedMs, setQuestionElapsedMs] = useState(0);
+      const [sessionElapsedMs, setSessionElapsedMs] = useState(rp?.sessionElapsedMs ?? 0);
+      const [questionElapsedMs, setQuestionElapsedMs] = useState(rp?.questionElapsedMs ?? 0);
       const lastTickRef = useRef(Date.now());
       const recordsRef = useRef(records);
       recordsRef.current = records;
+
+      const latestProgressRef = useRef(null);
+      latestProgressRef.current = {
+        queue,
+        currentIdx,
+        phase,
+        markedIds,
+        records,
+        viewStates,
+        selectedOption,
+        revealed,
+        hideSolutions,
+        sessionElapsedMs,
+        questionElapsedMs
+      };
+
+      const saveProgressRef = useRef(onSaveProgress);
+      saveProgressRef.current = onSaveProgress;
+
+      useEffect(() => {
+        saveProgressRef.current?.(latestProgressRef.current);
+      }, [queue, currentIdx, phase, markedIds, records, viewStates, selectedOption, revealed, hideSolutions, isPaused]);
+
+      useEffect(() => {
+        const checkpointTimer = setInterval(() => {
+          saveProgressRef.current?.(latestProgressRef.current);
+        }, 3000);
+
+        const flushSave = () => {
+          saveProgressRef.current?.(latestProgressRef.current);
+        };
+        const onVisChange = () => {
+          if (document.hidden) flushSave();
+          else lastTickRef.current = Date.now();
+        };
+
+        window.addEventListener('pagehide', flushSave);
+        window.addEventListener('beforeunload', flushSave);
+        document.addEventListener('visibilitychange', onVisChange);
+        return () => {
+          clearInterval(checkpointTimer);
+          window.removeEventListener('pagehide', flushSave);
+          window.removeEventListener('beforeunload', flushSave);
+          document.removeEventListener('visibilitychange', onVisChange);
+        };
+      }, []);
 
       const currentItem = queue[currentIdx];
       const currentQ = currentItem?.question;
@@ -2497,7 +2775,7 @@ ${compiledText.slice(0, 50000)}`;
           const now = Date.now();
           const delta = now - lastTickRef.current;
           lastTickRef.current = now;
-          if (!isPaused) {
+          if (!isPaused && !document.hidden) {
             setSessionElapsedMs(prev => prev + delta);
             setQuestionElapsedMs(prev => prev + delta);
           }
@@ -2838,10 +3116,14 @@ ${compiledText.slice(0, 50000)}`;
           <header className="pi-topbar" style={{ borderBottom: 'none' }}>
             <button
               onClick={() => onAskConfirm({
-                title: 'Exit Practice Session?',
-                message: 'Your current progress will not be saved to stats unless you click Finish.',
-                confirmLabel: 'Exit',
-                onConfirm: onAbort
+                title: 'Save & Exit Study Session?',
+                message: 'Your current question, marks, and timer are saved so you can resume anytime.',
+                cancelLabel: 'Keep Studying',
+                secondaryLabel: 'Discard',
+                secondaryDanger: true,
+                onSecondary: onAbort,
+                confirmLabel: 'Save & Exit',
+                onConfirm: () => onSaveAndExit(latestProgressRef.current)
               })}
               className="pi-btn pi-btn--ghost"
             >
@@ -2896,8 +3178,13 @@ ${compiledText.slice(0, 50000)}`;
             {isPaused ? (
               <div className="pi-card anim-fade-up" style={{ textAlign: 'center', padding: '4rem 2rem', marginTop: '2rem' }}>
                 <h2 className="pi-title">Session Paused</h2>
-                <p className="muted small" style={{ marginTop: '0.5rem', marginBottom: '1.5rem' }}>Take a breath. Your timer is paused.</p>
-                <button onClick={() => setIsPaused(false)} className="pi-btn pi-btn--primary">Resume Practice</button>
+                <p className="muted small" style={{ marginTop: '0.5rem', marginBottom: '1.5rem' }}>
+                  Take a breath. Your timer is paused and your progress is saved.
+                </p>
+                <div className="row" style={{ justifyContent: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                  <button onClick={() => setIsPaused(false)} className="pi-btn pi-btn--primary">Resume Practice</button>
+                  <button onClick={() => onSaveAndExit(latestProgressRef.current)} className="pi-btn pi-btn--secondary">Save & Exit</button>
+                </div>
               </div>
             ) : (
               <div
@@ -3243,6 +3530,8 @@ ${compiledText.slice(0, 50000)}`;
         }
       };
 
+      const cfgKey = (c) => c?.apiKey || '';
+
       const handleGenerateBook = async () => {
         setAiError('');
         setAiLog('Preparing source content...');
@@ -3309,8 +3598,6 @@ ${compiledText.slice(0, 60000)}`;
           setAiLog('');
         }
       };
-
-      const cfgKey = (c) => c?.apiKey || '';
 
       return (
         <div className="stack-5" style={{ maxWidth: '780px', marginInline: 'auto' }}>
