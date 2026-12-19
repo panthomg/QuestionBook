@@ -354,13 +354,73 @@
     }
     .pi-dock {
       pointer-events: auto;
-      display: inline-flex;
+      display: grid;
+      grid-template-columns: 2.75rem 2.75rem max-content 16.5rem 2.75rem;
       align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
       gap: var(--space-2);
       max-width: calc(100vw - 1.5rem);
       animation: piFadeUp 240ms var(--ease-spring) both;
+    }
+    .pi-dock-actions {
+      display: grid;
+      grid-template-columns: 5rem 11rem;
+      gap: var(--space-2);
+      width: 16.5rem;
+    }
+    .pi-dock-action-slot {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      height: 2.75rem;
+    }
+    .pi-dock-action-slot > .pi-btn,
+    .pi-dock-action-slot > .pi-segmented {
+      width: 100%;
+      min-width: 0;
+      justify-content: center;
+    }
+    .pi-dock-action-slot > .pi-btn { height: 2.75rem; }
+    .pi-dock-action-slot > .pi-segmented { height: 100%; padding: 0.15rem; }
+    .pi-dock-actions .pi-segmented { display: flex; }
+    .pi-dock-actions .pi-segmented__item {
+      flex: 1 1 0;
+      min-width: 0;
+      padding-inline: 0.5rem;
+    }
+    @media (max-width: 600px) {
+      .pi-dock {
+        grid-template-columns: 2rem 2rem 2rem minmax(0, 1fr) 2rem;
+        gap: 0.25rem;
+        width: 100%;
+        max-width: calc(100vw - 1rem);
+      }
+      .pi-dock > .pi-icon-btn {
+        width: 2rem;
+        height: 2rem;
+      }
+      .pi-dock > .pi-btn {
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+      }
+      .pi-dock__label { display: none; }
+      .pi-dock-actions {
+        grid-template-columns: minmax(2.6rem, 0.42fr) minmax(0, 1fr);
+        gap: 0.25rem;
+        width: 100%;
+      }
+      .pi-dock-action-slot { height: 2.5rem; }
+      .pi-dock-action-slot > .pi-btn {
+        height: 2.5rem;
+        padding: 0.35rem 0.25rem;
+        font-size: var(--text-xs);
+        white-space: normal;
+        line-height: 1.15;
+      }
+      .pi-dock-actions .pi-segmented__item {
+        padding-inline: 0.2rem;
+        font-size: var(--text-xs);
+      }
     }
 
     /* Segmented Pill */
@@ -2940,48 +3000,52 @@ ${compiledText.slice(0, 50000)}`;
                 <button
                   onClick={handleDoItBack}
                   title={`Bring back ${sessionConfig.doItBackDelay} questions later (B)`}
+                  aria-label="Do it back"
                   className="pi-btn pi-btn--dock-light"
                 >
-                  <Icon name="repeat" size={15} /> Do it back
+                  <Icon name="repeat" size={15} /> <span className="pi-dock__label">Do it back</span>
                 </button>
 
-                {isNotebook ? (
-                  !hasAnswerOrExp ? (
-                    <button onClick={handleNotebookNextOnly} className="pi-btn pi-btn--dock" title="Next question (Enter)">
-                      Next <Icon name="arrowRight" size={15} />
-                    </button>
-                  ) : !revealed ? (
-                    <>
+                <div className="pi-dock-actions">
+                  <div className="pi-dock-action-slot">
+                    {((isNotebook && hasAnswerOrExp && !revealed) || (!isNotebook && !revealed)) && (
                       <button onClick={handleSkipOrNext} className="pi-btn pi-btn--dock-light">Skip</button>
-                      <button
-                        onClick={() => { saveInstanceState(currentItem.instanceId, { selectedOption: null, revealed: true }); setRevealed(true); }}
-                        className="pi-btn pi-btn--dock"
-                      >
-                        {hideSolutions ? 'Continue' : 'Reveal Solution'}
+                    )}
+                  </div>
+                  <div className="pi-dock-action-slot">
+                    {isNotebook ? (
+                      !hasAnswerOrExp ? (
+                        <button onClick={handleNotebookNextOnly} className="pi-btn pi-btn--dock" title="Next question (Enter)">
+                          Next <Icon name="arrowRight" size={15} />
+                        </button>
+                      ) : !revealed ? (
+                        <button
+                          onClick={() => { saveInstanceState(currentItem.instanceId, { selectedOption: null, revealed: true }); setRevealed(true); }}
+                          className="pi-btn pi-btn--dock"
+                        >
+                          {hideSolutions ? 'Continue' : 'Reveal Solution'}
+                        </button>
+                      ) : (
+                        <div className="pi-segmented">
+                          <button onClick={() => handleGradeNotebook(false)} className="pi-segmented__item" style={{ color: '#e8aba4' }}>
+                            Missed
+                          </button>
+                          <button onClick={() => handleGradeNotebook(true)} className="pi-segmented__item is-active">
+                            Got It ✓
+                          </button>
+                        </div>
+                      )
+                    ) : !revealed ? (
+                      <button disabled={selectedOption === null} onClick={handleCheckMCQ} className="pi-btn pi-btn--dock">
+                        Check Answer
                       </button>
-                    </>
-                  ) : (
-                    <div className="pi-segmented">
-                      <button onClick={() => handleGradeNotebook(false)} className="pi-segmented__item" style={{ color: '#e8aba4' }}>
-                        Missed
+                    ) : (
+                      <button onClick={handleSkipOrNext} className="pi-btn pi-btn--dock" title="Next question (Enter)">
+                        Next <Icon name="arrowRight" size={15} />
                       </button>
-                      <button onClick={() => handleGradeNotebook(true)} className="pi-segmented__item is-active">
-                        Got It ✓
-                      </button>
-                    </div>
-                  )
-                ) : !revealed ? (
-                  <>
-                    <button onClick={handleSkipOrNext} className="pi-btn pi-btn--dock-light">Skip</button>
-                    <button disabled={selectedOption === null} onClick={handleCheckMCQ} className="pi-btn pi-btn--dock">
-                      Check Answer
-                    </button>
-                  </>
-                ) : (
-                  <button onClick={handleSkipOrNext} className="pi-btn pi-btn--dock" title="Next question (Enter)">
-                    Next <Icon name="arrowRight" size={15} />
-                  </button>
-                )}
+                    )}
+                  </div>
+                </div>
 
                 <button onClick={onToggleTheme} className="pi-icon-btn" title="Toggle Theme">
                   <Icon name={theme === 'light' ? 'moon' : 'sun'} size={16} />
