@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+  <title id="title">QuestionBook logo</title>
+  <defs>
+    <clipPath id="frame"><rect width="400" height="400" rx="44"/></clipPath>
+    <clipPath id="orbPink"><circle cx="64" cy="76" r="46"/></clipPath>
+    <clipPath id="orbYellow"><circle cx="338" cy="70" r="40"/></clipPath>
+    <clipPath id="orbCyan"><circle cx="352" cy="330" r="34"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="400" height="400" fill="#FF4B4B"/>
+    <polygon points="60,0 130,0 400,250 400,330" fill="#3BC4F5"/>
+    <polygon points="-10,200 50,170 260,400 170,400" fill="#3BC4F5"/>
+    <polygon points="250,0 290,0 400,110 400,150" fill="#3BC4F5"/>
+    <circle cx="64" cy="76" r="46" fill="#FF9EDB"/>
+    <g clip-path="url(#orbPink)" stroke="#F4F65A" stroke-width="7">
+      <path d="M30 20 L30 140M48 20 L48 140M66 20 L66 140M84 20 L84 140M102 20 L102 140"/>
+    </g>
+    <circle cx="338" cy="70" r="40" fill="#F4F65A"/>
+    <g clip-path="url(#orbYellow)" stroke="#FF4B4B" stroke-width="6">
+      <path d="M290 40 L390 100M290 56 L390 116M290 72 L390 132M290 88 L390 148M290 24 L390 84"/>
+    </g>
+    <circle cx="352" cy="330" r="34" fill="#FF9EDB"/>
+    <g clip-path="url(#orbCyan)" stroke="#3BC4F5" stroke-width="6">
+      <path d="M310 300 L400 300M310 314 L400 314M310 328 L400 328M310 342 L400 342M310 356 L400 356"/>
+    </g>
+    <polygon points="52,300 74,322 52,344 30,322" fill="#F4F65A" stroke="#111" stroke-width="4"/>
+    <g transform="translate(200 200) scale(1.25) translate(-200 -189)">
+      <g transform="translate(12,12)" fill="#111">
+        <path d="M200 120 C170 100 120 100 86 116 L86 250 C120 234 170 234 200 258 Z"/>
+        <path d="M200 120 C230 100 280 100 314 116 L314 250 C280 234 230 234 200 258 Z"/>
+      </g>
+      <g stroke="#111" stroke-width="7" stroke-linejoin="round" fill="#FFF6D6">
+        <path d="M200 120 C170 100 120 100 86 116 L86 250 C120 234 170 234 200 258 Z"/>
+        <path d="M200 120 C230 100 280 100 314 116 L314 250 C280 234 230 234 200 258 Z"/>
+      </g>
+      <g stroke-width="7" stroke-linecap="round" fill="none">
+        <g stroke="#FF4B4B">
+          <path d="M110 140 C132 132 158 134 176 144"/>
+          <path d="M110 164 C132 156 158 158 176 168"/>
+          <path d="M110 188 C132 180 158 182 176 192"/>
+        </g>
+        <g stroke="#3BC4F5">
+          <path d="M224 144 C242 134 268 132 290 140"/>
+          <path d="M224 168 C242 158 268 156 290 164"/>
+          <path d="M224 192 C242 182 268 180 290 188"/>
+        </g>
+      </g>
+      <path d="M192 118 L208 118 L208 214 L200 204 L192 214 Z" fill="#F4F65A" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
